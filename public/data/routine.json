@@ -1,0 +1,938 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "rutina-conker-4d-v1",
+  "version": "2027-M01-v1.0",
+  "title": "Mesociclo 1 · Fuerza e Hipertrofia 4 Días (Conker)",
+  "subtitle": "Push / Pull / Pierna Anterior / Pierna Posterior con Doble Progresión y control de RIR",
+  "effectiveFrom": "2027-01-01",
+  "updatedAt": "2027-01-01T10:00:00Z",
+  "authoredBy": "personal_trainer_agent",
+  "progressionModel": "double_progression_rir",
+  "authorNoteEs": "Rutina refinada para tus 4–6 meses en Conker. Separamos Pierna Anterior (cuádriceps) y Pierna Posterior (glúteo e isquios) para llegar fresca a ambos días. Cada ejercicio tiene un rango cerrado de repeticiones: cuando logres el tope superior en todas tus series efectivas respetando el RIR objetivo, la app desbloqueará la siguiente subida de peso.",
+  "volumeTargets": [
+    { "muscle": "cuadriceps", "labelEs": "Cuádriceps", "minSets": 10, "maxSets": 13 },
+    { "muscle": "gluteo", "labelEs": "Glúteo", "minSets": 10, "maxSets": 14 },
+    { "muscle": "isquios", "labelEs": "Isquiosurales", "minSets": 8, "maxSets": 11 },
+    { "muscle": "espalda", "labelEs": "Espalda", "minSets": 10, "maxSets": 13 },
+    { "muscle": "pecho", "labelEs": "Pectoral", "minSets": 6, "maxSets": 9 },
+    { "muscle": "hombro_lateral", "labelEs": "Hombro Lateral", "minSets": 5, "maxSets": 8 },
+    { "muscle": "hombro_posterior", "labelEs": "Hombro Posterior", "minSets": 4, "maxSets": 6 },
+    { "muscle": "biceps", "labelEs": "Bíceps", "minSets": 5, "maxSets": 7 },
+    { "muscle": "triceps", "labelEs": "Tríceps", "minSets": 5, "maxSets": 7 },
+    { "muscle": "gemelo", "labelEs": "Gemelo", "minSets": 3, "maxSets": 5 },
+    { "muscle": "core", "labelEs": "Core", "minSets": 3, "maxSets": 5 }
+  ],
+  "days": [
+    {
+      "dayCode": "LEGS_A",
+      "order": 1,
+      "titleEs": "Día 1 · Pierna A (Anterior · Cuádriceps)",
+      "shortTitleEs": "Pierna A",
+      "focusEs": "Cuádriceps, estabilización unilateral, aductores y gemelo",
+      "estimatedMinutes": 60,
+      "warmupStepsEs": [
+        "4–5 min en cinta inclinada suave o elíptica para subir temperatura.",
+        "Movilidad dinámica de cadera y tobillo (30 s cada lado): zancada suave con rodilla al frente y sentadilla profunda con peso corporal.",
+        "En 1A y 2A realiza tus series de aproximación al 50%, 75% (y 90% si mueves carga alta). No cuentan como series efectivas."
+      ],
+      "exercises": [
+        {
+          "slotOrder": "1A",
+          "primaryVariant": {
+            "id": "sentadilla-hack-maquina",
+            "nameEs": "Sentadilla Hack en Máquina",
+            "equipment": "Máquina Hack / Pendulum",
+            "note": "Máxima estabilidad para progresar cuádriceps con seguridad"
+          },
+          "swapVariants": [
+            {
+              "id": "sentadilla-multipower-adelantada",
+              "nameEs": "Sentadilla en Multipower (pies adelantados)",
+              "equipment": "Multipower (Smith)",
+              "note": "Coloca los pies un paso delante de la barra para bajar cómoda"
+            },
+            {
+              "id": "sentadilla-goblet-talones",
+              "nameEs": "Sentadilla Goblet / Barra con talones elevados",
+              "equipment": "Mancuerna o Barra + cuña",
+              "note": "Ideal si las máquinas están ocupadas en hora punta"
+            }
+          ],
+          "primaryMuscle": "cuadriceps",
+          "secondaryMuscles": ["gluteo", "aductores"],
+          "warmupSetsCount": 3,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 6, "repMax": 8, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 6, "repMax": 8, "targetRir": 2 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 165,
+          "tempo": "3-1-1-0",
+          "cuesEs": [
+            "Espalda y sacro pegados al respaldo durante todo el recorrido.",
+            "Coloca los pies en la zona media-baja de la plataforma, a anchura de caderas.",
+            "Baja en 3 segundos hasta máxima flexión cómoda de rodilla, pausa 1 s abajo sin rebotar y empuja con toda la planta."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 },
+          "isHeavyLowerCompound": true
+        },
+        {
+          "slotOrder": "2A",
+          "primaryVariant": {
+            "id": "prensa-inclinada-45",
+            "nameEs": "Prensa de Piernas Inclinada 45°",
+            "equipment": "Prensa de discos (Matrix / Hoist)"
+          },
+          "swapVariants": [
+            {
+              "id": "prensa-horizontal-selectorizada",
+              "nameEs": "Prensa Horizontal Selectorizada",
+              "equipment": "Máquina de placas"
+            },
+            {
+              "id": "belt-squat-maquina",
+              "nameEs": "Belt Squat en Máquina",
+              "equipment": "Belt Squat / cinturón de lastre",
+              "note": "Excelente alternativa sin carga axial lumbar"
+            }
+          ],
+          "primaryMuscle": "cuadriceps",
+          "secondaryMuscles": ["gluteo", "aductores"],
+          "warmupSetsCount": 2,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 12, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 10, "repMax": 12, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 1 }
+          ],
+          "restSeconds": 135,
+          "tempo": "3-0-1-0",
+          "cuesEs": [
+            "Regula el respaldo para bajar profundo sin que el glúteo se despegue del asiento.",
+            "No bloquees las rodillas de golpe arriba: mantén una microflexión y tensión constante."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 },
+          "isHeavyLowerCompound": true
+        },
+        {
+          "slotOrder": "3A",
+          "primaryVariant": {
+            "id": "zancada-bulgara-mancuernas",
+            "nameEs": "Zancada Búlgara con Mancuernas",
+            "equipment": "Banco + mancuernas"
+          },
+          "swapVariants": [
+            {
+              "id": "prensa-unilateral",
+              "nameEs": "Prensa Unilateral a una pierna",
+              "equipment": "Prensa inclinada u horizontal"
+            },
+            {
+              "id": "zancada-estatica-multipower",
+              "nameEs": "Zancada Estática en Multipower",
+              "equipment": "Multipower (Smith)"
+            }
+          ],
+          "primaryMuscle": "gluteo",
+          "secondaryMuscles": ["cuadriceps"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 90,
+          "tempo": "2-1-1-0",
+          "cuesEs": [
+            "Torso erguido o con ligera inclinación estable. Baja llevando la rodilla delantera sobre la puntera.",
+            "Empuja el suelo con el pie delantero sin impulsarte con el pie apoyado atrás.",
+            "Anota el peso total o por mancuerna siempre de la misma forma para comparar limpio."
+          ],
+          "incrementKg": { "min": 1, "standard": 2 }
+        },
+        {
+          "slotOrder": "4A",
+          "primaryVariant": {
+            "id": "extension-cuadriceps-sentada",
+            "nameEs": "Extensión de Cuádriceps Sentada",
+            "equipment": "Máquina de placas"
+          },
+          "swapVariants": [
+            {
+              "id": "extension-cuadriceps-unilateral",
+              "nameEs": "Extensión de Cuádriceps Unilateral",
+              "equipment": "Máquina de placas"
+            },
+            {
+              "id": "sissy-squat-asistida",
+              "nameEs": "Sissy Squat Asistida / Step-Up Poliquin",
+              "equipment": "Soporte o disco + cuña"
+            }
+          ],
+          "primaryMuscle": "cuadriceps",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 0 }
+          ],
+          "restSeconds": 80,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Alinea el eje de giro de la máquina con tu rodilla y fija el respaldo para apoyar bien la corva.",
+            "Sujétate fuerte a los agarres laterales y aguanta 1 segundo apretando arriba en cada repetición.",
+            "Guarda el número de asiento y de rodillo en tu ficha de máquina."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "5A",
+          "primaryVariant": {
+            "id": "aductores-maquina-sentada",
+            "nameEs": "Máquina de Aductores Sentada",
+            "equipment": "Máquina de placas"
+          },
+          "swapVariants": [
+            {
+              "id": "aduccion-polea-baja",
+              "nameEs": "Aducción en Polea Baja con tobillera",
+              "equipment": "Polea baja + tobillera"
+            },
+            {
+              "id": "copenhagen-plank-asistida",
+              "nameEs": "Plancha Copenhagen Asistida",
+              "equipment": "Banco + peso corporal"
+            }
+          ],
+          "primaryMuscle": "aductores",
+          "secondaryMuscles": ["gluteo"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 70,
+          "tempo": "2-1-1-1",
+          "cuesEs": [
+            "Abre controlado sintiendo 1 segundo de estiramiento interno sin dejar golpear las placas.",
+            "Cierra apretando 1 segundo en el centro para estabilizar la cadera."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 }
+        },
+        {
+          "slotOrder": "6A",
+          "primaryVariant": {
+            "id": "gemelo-prensa-pie",
+            "nameEs": "Elevación de Talones (Gemelo) en Prensa o de Pie",
+            "equipment": "Prensa / Máquina de gemelo"
+          },
+          "swapVariants": [
+            {
+              "id": "gemelo-multipower-step",
+              "nameEs": "Gemelo en Multipower sobre step",
+              "equipment": "Multipower + step"
+            },
+            {
+              "id": "gemelo-unilateral-mancuerna",
+              "nameEs": "Gemelo Unilateral con Mancuerna",
+              "equipment": "Mancuerna + escalón"
+            }
+          ],
+          "primaryMuscle": "gemelo",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 2, "repMin": 10, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 60,
+          "tempo": "2-2-1-1",
+          "cuesEs": [
+            "Prohibido rebotar: pausa 2 segundos abajo en estiramiento completo del tendón de Aquiles.",
+            "Sube hasta ponerte de puntillas al máximo y aprieta 1 segundo arriba."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 }
+        }
+      ]
+    },
+    {
+      "dayCode": "PUSH",
+      "order": 2,
+      "titleEs": "Día 2 · Push (Empuje · Pecho, Hombro y Tríceps)",
+      "shortTitleEs": "Push",
+      "focusEs": "Pectoral superior y medio, deltoides anterior/lateral y tríceps",
+      "estimatedMinutes": 55,
+      "warmupStepsEs": [
+        "4 min de cardio ligero o remo suave para activar cintura escapular.",
+        "Movilidad de hombros: 10 dislocaciones suaves con banda y 12 rotaciones externas ligeras.",
+        "Realiza 2 series de aproximación en 1B y 1 en 2B antes de anotar tus series efectivas."
+      ],
+      "exercises": [
+        {
+          "slotOrder": "1B",
+          "primaryVariant": {
+            "id": "press-inclinado-mancuernas-30",
+            "nameEs": "Press Inclinado con Mancuernas (30°)",
+            "equipment": "Banco inclinado + mancuernas"
+          },
+          "swapVariants": [
+            {
+              "id": "press-inclinado-convergente-maquina",
+              "nameEs": "Press Inclinado Convergente en Máquina",
+              "equipment": "Máquina Matrix / Hoist / Gymleco"
+            },
+            {
+              "id": "press-inclinado-multipower-30",
+              "nameEs": "Press Inclinado en Multipower (30°)",
+              "equipment": "Multipower + banco 30°"
+            }
+          ],
+          "primaryMuscle": "pecho",
+          "secondaryMuscles": ["hombro_anterior", "triceps"],
+          "warmupSetsCount": 2,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 135,
+          "tempo": "3-1-1-0",
+          "cuesEs": [
+            "Coloca el banco a 30° (2.º o 3.º punto, no 45°) para dirigir la carga al pectoral alto sin sobrecargar hombro.",
+            "Junta ligeramente escápulas y bájalas hacia los bolsillos. Codos en ángulo de ~45–60° (forma de flecha).",
+            "Baja en 3 segundos hasta rozar la parte alta del pecho, pausa 1 s y empuja firme."
+          ],
+          "incrementKg": { "min": 1, "standard": 2 }
+        },
+        {
+          "slotOrder": "2B",
+          "primaryVariant": {
+            "id": "press-hombro-maquina-convergente",
+            "nameEs": "Press de Hombro Sentada en Máquina Convergente",
+            "equipment": "Máquina convergente / placas"
+          },
+          "swapVariants": [
+            {
+              "id": "press-hombro-mancuernas-75",
+              "nameEs": "Press de Hombro con Mancuernas (banco 75°)",
+              "equipment": "Banco 75° + mancuernas"
+            },
+            {
+              "id": "press-hombro-multipower",
+              "nameEs": "Press de Hombro en Multipower",
+              "equipment": "Multipower + banco 75°"
+            }
+          ],
+          "primaryMuscle": "hombro_anterior",
+          "secondaryMuscles": ["triceps", "hombro_lateral"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 120,
+          "tempo": "2-0-1-0",
+          "cuesEs": [
+            "Respaldo ligeramente inclinado (~75–80°) para respetar la movilidad natural del hombro.",
+            "Antebrazos verticales debajo de las manos; baja hasta altura de barbilla/orejas sin arquear la lumbar."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "3B",
+          "primaryVariant": {
+            "id": "press-plano-maquina",
+            "nameEs": "Press Plano en Máquina Selectorizada",
+            "equipment": "Máquina de placas"
+          },
+          "swapVariants": [
+            {
+              "id": "pec-deck-aperturas",
+              "nameEs": "Aperturas en Máquina Contractora (Pec Deck)",
+              "equipment": "Máquina contractora"
+            },
+            {
+              "id": "cruces-polea-media",
+              "nameEs": "Cruces en Polea Media",
+              "equipment": "Polea doble ajustable"
+            }
+          ],
+          "primaryMuscle": "pecho",
+          "secondaryMuscles": ["hombro_anterior", "triceps"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 12, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 10, "repMax": 12, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 1 }
+          ],
+          "restSeconds": 105,
+          "tempo": "2-1-1-0",
+          "cuesEs": [
+            "Aprovecha la estabilidad de la máquina para acercarte a RIR 1 con técnica limpia.",
+            "Mantén el pecho alto al bajar y evita que los hombros se adelanten al empujar."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "4B",
+          "primaryVariant": {
+            "id": "elevaciones-laterales-polea-baja",
+            "nameEs": "Elevaciones Laterales en Polea Baja (Unilateral)",
+            "equipment": "Polea ajustable"
+          },
+          "swapVariants": [
+            {
+              "id": "elevaciones-laterales-mancuernas",
+              "nameEs": "Elevaciones Laterales con Mancuernas",
+              "equipment": "Mancuernas"
+            },
+            {
+              "id": "elevaciones-laterales-maquina",
+              "nameEs": "Máquina de Elevaciones Laterales",
+              "equipment": "Máquina Gymleco / Matrix"
+            }
+          ],
+          "primaryMuscle": "hombro_lateral",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 0 }
+          ],
+          "restSeconds": 65,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Sitúa la polea a la altura de tu muñeca o muslo para sentir tensión desde el inicio.",
+            "Piensa en lanzar la mano lejos hacia la pared lateral, con el codo ligeramente adelantado (~15–20°)."
+          ],
+          "incrementKg": { "min": 0.5, "standard": 1.25 }
+        },
+        {
+          "slotOrder": "5B",
+          "primaryVariant": {
+            "id": "extension-triceps-polea-cuerda",
+            "nameEs": "Extensión de Tríceps en Polea Alta con Cuerda",
+            "equipment": "Polea alta + cuerda"
+          },
+          "swapVariants": [
+            {
+              "id": "press-frances-mancuernas",
+              "nameEs": "Press Francés con Mancuernas tumbada",
+              "equipment": "Banco plano + mancuernas"
+            },
+            {
+              "id": "fondos-asistidos-triceps-maquina",
+              "nameEs": "Fondos Asistidos en Máquina de Tríceps",
+              "equipment": "Máquina de placas"
+            }
+          ],
+          "primaryMuscle": "triceps",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 12, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 10, "repMax": 12, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 1 }
+          ],
+          "restSeconds": 75,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Pega los codos a las costillas durante toda la serie.",
+            "Solo se mueve el antebrazo: extiende completo separando la cuerda abajo y aprieta 1 segundo."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "6B",
+          "primaryVariant": {
+            "id": "extension-triceps-tras-nuca-polea",
+            "nameEs": "Extensión de Tríceps Tras Nuca en Polea",
+            "equipment": "Polea media/baja + cuerda"
+          },
+          "swapVariants": [
+            {
+              "id": "extension-triceps-tras-nuca-mancuerna",
+              "nameEs": "Extensión Unilateral Tras Nuca con Mancuerna",
+              "equipment": "Mancuerna"
+            },
+            {
+              "id": "katana-extensions-polea",
+              "nameEs": "Extensiones Katana en Polea Doble",
+              "equipment": "Polea doble"
+            }
+          ],
+          "primaryMuscle": "triceps",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 65,
+          "tempo": "2-1-1-0",
+          "cuesEs": [
+            "Da un paso al frente e inclina ligeramente el torso para estabilizar.",
+            "Deja que el codo apunte arriba y pausa 1 segundo en estiramiento detrás de la cabeza."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        }
+      ]
+    },
+    {
+      "dayCode": "PULL",
+      "order": 3,
+      "titleEs": "Día 3 · Pull (Tirón · Espalda, Deltoides Posterior y Bíceps)",
+      "shortTitleEs": "Pull",
+      "focusEs": "Dorsal ancho, espalda alta, deltoides posterior y bíceps",
+      "estimatedMinutes": 55,
+      "warmupStepsEs": [
+        "4 min de cardio ligero o remo ergómetro suave.",
+        "Activación escapular: 10 retracciones escapulares suaves en polea alta y movilidad torácica.",
+        "Haz 2 series de aproximación en 1C y 1 en 2C antes de comenzar las series efectivas."
+      ],
+      "exercises": [
+        {
+          "slotOrder": "1C",
+          "primaryVariant": {
+            "id": "jalon-pecho-polea-neutro",
+            "nameEs": "Jalón al Pecho en Polea (Agarre Neutro Medio)",
+            "equipment": "Polea alta"
+          },
+          "swapVariants": [
+            {
+              "id": "dominadas-asistidas-maquina",
+              "nameEs": "Dominadas Asistidas en Máquina",
+              "equipment": "Máquina contrapesada"
+            },
+            {
+              "id": "jalon-convergente-maquina",
+              "nameEs": "Jalón Convergente en Máquina de Placas",
+              "equipment": "Máquina Matrix / Hoist"
+            }
+          ],
+          "primaryMuscle": "espalda",
+          "secondaryMuscles": ["biceps"],
+          "warmupSetsCount": 2,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 135,
+          "tempo": "3-0-1-1",
+          "cuesEs": [
+            "Ajusta bien los rodillos sobre los muslos para no elevarte.",
+            "Inicia bajando hombros y tira pensando en llevar los codos hacia tus caderas.",
+            "Controla 3 segundos la subida dejando estirar bien el dorsal."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "2C",
+          "primaryVariant": {
+            "id": "remo-apoyo-pecho-maquina",
+            "nameEs": "Remo con Apoyo en Pecho en Máquina",
+            "equipment": "Máquina de remo (Chest-Supported)"
+          },
+          "swapVariants": [
+            {
+              "id": "remo-gironda-polea-baja",
+              "nameEs": "Remo Gironda en Polea Baja",
+              "equipment": "Polea baja + agarre neutro"
+            },
+            {
+              "id": "remo-mancuerna-banco",
+              "nameEs": "Remo Unilateral con Mancuerna apoyada en banco",
+              "equipment": "Banco + mancuerna"
+            }
+          ],
+          "primaryMuscle": "espalda",
+          "secondaryMuscles": ["biceps", "hombro_posterior"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 1 }
+          ],
+          "restSeconds": 120,
+          "tempo": "2-1-1-1",
+          "cuesEs": [
+            "El apoyo en el pecho evita fatiga lumbar y te deja exprimir la espalda.",
+            "Deja que tus escápulas se abran 1 s adelante y aprieta 1 s atrás sin encoger los hombros hacia las orejas."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "3C",
+          "primaryVariant": {
+            "id": "pullover-polea-alta",
+            "nameEs": "Pull-Over en Polea Alta (brazos semirrígidos)",
+            "equipment": "Polea alta + cuerda o barra"
+          },
+          "swapVariants": [
+            {
+              "id": "remo-punta-tbar-apoyo",
+              "nameEs": "Remo en Punta (T-Bar) con apoyo",
+              "equipment": "Máquina T-Bar"
+            },
+            {
+              "id": "jalon-unilateral-polea",
+              "nameEs": "Jalón Unilateral en Polea (rodilla en suelo)",
+              "equipment": "Polea alta + agarre D"
+            }
+          ],
+          "primaryMuscle": "espalda",
+          "secondaryMuscles": ["triceps"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 80,
+          "tempo": "2-1-1-1",
+          "cuesEs": [
+            "Inclina el torso ~45°, codos desbloqueados fijos y lleva las manos en arco hacia tus muslos.",
+            "Concéntrate en sentir el trabajo desde la axila hasta la cadera."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "4C",
+          "primaryVariant": {
+            "id": "pajaros-pec-deck-inverso",
+            "nameEs": "Pájaros en Máquina Contractora Inversa",
+            "equipment": "Reverse Pec Deck"
+          },
+          "swapVariants": [
+            {
+              "id": "face-pull-polea-alta",
+              "nameEs": "Face Pull en Polea Alta con Cuerda",
+              "equipment": "Polea alta + cuerda"
+            },
+            {
+              "id": "cruces-inversos-polea-doble",
+              "nameEs": "Cruces Inversos en Polea Doble",
+              "equipment": "Polea doble"
+            }
+          ],
+          "primaryMuscle": "hombro_posterior",
+          "secondaryMuscles": ["espalda"],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 0 }
+          ],
+          "restSeconds": 65,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Ajusta el asiento para que los agarres queden a la altura exacta de tus hombros.",
+            "Separa los brazos lejos hacia los lados para aislar el deltoides posterior."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "5C",
+          "primaryVariant": {
+            "id": "curl-biceps-banco-inclinado",
+            "nameEs": "Curl de Bíceps con Mancuernas en Banco Inclinado",
+            "equipment": "Banco 45°–60° + mancuernas"
+          },
+          "swapVariants": [
+            {
+              "id": "bayesian-curl-polea",
+              "nameEs": "Bayesian Curl en Polea Baja",
+              "equipment": "Polea baja + agarre D"
+            },
+            {
+              "id": "curl-barra-z",
+              "nameEs": "Curl de Bíceps con Barra Z de pie",
+              "equipment": "Barra Z"
+            }
+          ],
+          "primaryMuscle": "biceps",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 12, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 10, "repMax": 12, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 1 }
+          ],
+          "restSeconds": 75,
+          "tempo": "2-1-1-0",
+          "cuesEs": [
+            "Pega cabeza y espalda al banco; deja caer los brazos rectos hacia atrás para máximo estiramiento.",
+            "Sube girando la palma hacia arriba sin adelantar el codo."
+          ],
+          "incrementKg": { "min": 1, "standard": 2 }
+        },
+        {
+          "slotOrder": "6C",
+          "primaryVariant": {
+            "id": "curl-martillo-polea-cuerda",
+            "nameEs": "Curl Martillo con Cuerda en Polea Baja",
+            "equipment": "Polea baja + cuerda"
+          },
+          "swapVariants": [
+            {
+              "id": "curl-predicador-maquina",
+              "nameEs": "Curl Predicador en Máquina (Scott)",
+              "equipment": "Máquina Scott"
+            },
+            {
+              "id": "curl-spider-banco",
+              "nameEs": "Curl Spider apoyada en banco",
+              "equipment": "Banco inclinado + mancuernas"
+            }
+          ],
+          "primaryMuscle": "biceps",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 60,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Palmas enfrentadas (agarre neutro) para fortalecer braquial y antebrazo.",
+            "Aprieta 1 segundo arriba y baja controlado hasta estirar del todo."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        }
+      ]
+    },
+    {
+      "dayCode": "LEGS_B",
+      "order": 4,
+      "titleEs": "Día 4 · Pierna B (Posterior · Glúteo, Isquios y Core)",
+      "shortTitleEs": "Pierna B",
+      "focusEs": "Glúteo mayor y medio, isquiosurales (cadera + rodilla) y abdomen",
+      "estimatedMinutes": 60,
+      "warmupStepsEs": [
+        "4–5 min de caminata con ligera inclinación.",
+        "Activación de glúteo e isquios: 12 puentes de glúteo con pausa arriba y 10 bisagras de cadera suaves sin peso.",
+        "En Hip Thrust (1D) y RDL (2D) sigue las series de aproximación antes de las series efectivas."
+      ],
+      "exercises": [
+        {
+          "slotOrder": "1D",
+          "primaryVariant": {
+            "id": "hip-thrust-maquina",
+            "nameEs": "Hip Thrust en Máquina (Glute Drive / Matrix)",
+            "equipment": "Máquina Hip Thrust / discos"
+          },
+          "swapVariants": [
+            {
+              "id": "hip-thrust-multipower",
+              "nameEs": "Hip Thrust en Multipower con banco",
+              "equipment": "Multipower + banco + almohadilla"
+            },
+            {
+              "id": "hip-thrust-barra-libre",
+              "nameEs": "Hip Thrust con Barra Libre",
+              "equipment": "Barra olímpica + banco + almohadilla"
+            }
+          ],
+          "primaryMuscle": "gluteo",
+          "secondaryMuscles": ["isquios"],
+          "warmupSetsCount": 3,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 1 }
+          ],
+          "restSeconds": 150,
+          "tempo": "2-0-1-2",
+          "cuesEs": [
+            "Borde del respaldo justo debajo de las escápulas y tibias verticales arriba (90° en rodilla).",
+            "Barbilla ligeramente recogida y costillas cerradas para mover pelvis y tronco en bloque sin arquear lumbares.",
+            "Pausa obligatoria de 2 segundos arriba apretando el glúteo al máximo."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 },
+          "isHeavyLowerCompound": true
+        },
+        {
+          "slotOrder": "2D",
+          "primaryVariant": {
+            "id": "peso-muerto-rumano-mancuernas",
+            "nameEs": "Peso Muerto Rumano (RDL) con Mancuernas o Barra",
+            "equipment": "Mancuernas / Barra (straps opcionales)"
+          },
+          "swapVariants": [
+            {
+              "id": "rdl-multipower",
+              "nameEs": "Peso Muerto Rumano en Multipower",
+              "equipment": "Multipower (Smith)"
+            },
+            {
+              "id": "buenos-dias-maquina-hack",
+              "nameEs": "Buenos Días en Máquina Hack / V-Squat",
+              "equipment": "Máquina Hack / V-Squat"
+            }
+          ],
+          "primaryMuscle": "isquios",
+          "secondaryMuscles": ["gluteo", "espalda"],
+          "warmupSetsCount": 2,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 8, "repMax": 10, "targetRir": 2 },
+            { "setIndex": 3, "repMin": 8, "repMax": 10, "targetRir": 2 }
+          ],
+          "restSeconds": 150,
+          "tempo": "3-1-1-0",
+          "cuesEs": [
+            "Rodillas con ligera flexión fija (no es una sentadilla).",
+            "Empuja la cadera hacia la pared de detrás mientras las pesas rozan muslos y espinillas.",
+            "Detén la bajada en cuanto tu cadera deje de retroceder, pausa 1 s y sube apretando glúteo."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 },
+          "isHeavyLowerCompound": true
+        },
+        {
+          "slotOrder": "3D",
+          "primaryVariant": {
+            "id": "curl-femoral-sentada",
+            "nameEs": "Curl Femoral Sentada en Máquina",
+            "equipment": "Máquina de placas"
+          },
+          "swapVariants": [
+            {
+              "id": "curl-femoral-tumbada",
+              "nameEs": "Curl Femoral Tumbada en Máquina",
+              "equipment": "Máquina de placas"
+            },
+            {
+              "id": "curl-femoral-pie-unilateral",
+              "nameEs": "Curl Femoral de Pie Unilateral",
+              "equipment": "Máquina unilateral"
+            }
+          ],
+          "primaryMuscle": "isquios",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 10, "repMax": 12, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 10, "repMax": 12, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 10, "repMax": 12, "targetRir": 0 }
+          ],
+          "restSeconds": 90,
+          "tempo": "3-0-1-1",
+          "cuesEs": [
+            "Bloquea firme la almohadilla sobre los muslos para que la pelvis no se levante.",
+            "Flexiona llevando los talones bajo el asiento (1 s pausa) y aguanta 3 s la vuelta."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "4D",
+          "primaryVariant": {
+            "id": "hiperextensiones-45-gluteo",
+            "nameEs": "Hiperextensiones a 45° (Enfoque Glúteo)",
+            "equipment": "Banco lumbar 45°"
+          },
+          "swapVariants": [
+            {
+              "id": "patada-gluteo-polea-30",
+              "nameEs": "Patada de Glúteo en Polea Baja (30° diagonal)",
+              "equipment": "Polea baja + tobillera"
+            },
+            {
+              "id": "zancada-atras-gluteo",
+              "nameEs": "Zancada Atrás con ligero déficit (foco glúteo)",
+              "equipment": "Mancuernas + step"
+            }
+          ],
+          "primaryMuscle": "gluteo",
+          "secondaryMuscles": ["isquios"],
+          "warmupSetsCount": 1,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 80,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Almohadilla justo debajo de la cresta ilíaca para permitir flexión libre de cadera.",
+            "Redondea suavemente la espalda alta, puntas un poco abiertas y sube empujando la pelvis al cojín apretando glúteo."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        },
+        {
+          "slotOrder": "5D",
+          "primaryVariant": {
+            "id": "abduccion-cadera-sentada",
+            "nameEs": "Máquina de Abducción de Cadera Sentada",
+            "equipment": "Máquina de placas"
+          },
+          "swapVariants": [
+            {
+              "id": "abduccion-lateral-polea",
+              "nameEs": "Abducción Lateral en Polea Baja de Pie",
+              "equipment": "Polea baja + tobillera"
+            },
+            {
+              "id": "monster-walk-miniband",
+              "nameEs": "Monster Walk con Miniband",
+              "equipment": "Banda elástica"
+            }
+          ],
+          "primaryMuscle": "gluteo",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 15, "repMax": 20, "targetRir": 1 },
+            { "setIndex": 2, "repMin": 15, "repMax": 20, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 15, "repMax": 20, "targetRir": 0 }
+          ],
+          "restSeconds": 60,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Apoya el sacro atrás o inclínate ligeramente con espalda neutra estable.",
+            "Abre empujando con la parte externa de las rodillas, aguanta 1 s y cierra sin que choquen las placas."
+          ],
+          "incrementKg": { "min": 2.5, "standard": 5 }
+        },
+        {
+          "slotOrder": "6D",
+          "primaryVariant": {
+            "id": "crunch-polea-alta",
+            "nameEs": "Crunch Abdominal en Polea Alta",
+            "equipment": "Polea alta + cuerda"
+          },
+          "swapVariants": [
+            {
+              "id": "crunch-maquina-abdominal",
+              "nameEs": "Máquina de Crunch Abdominal",
+              "equipment": "Máquina de placas"
+            },
+            {
+              "id": "dead-bug-disco",
+              "nameEs": "Dead Bug con disco / Plancha RKC",
+              "equipment": "Esterilla + disco ligero"
+            }
+          ],
+          "primaryMuscle": "core",
+          "secondaryMuscles": [],
+          "warmupSetsCount": 0,
+          "workingSets": [
+            { "setIndex": 1, "repMin": 12, "repMax": 15, "targetRir": 2 },
+            { "setIndex": 2, "repMin": 12, "repMax": 15, "targetRir": 1 },
+            { "setIndex": 3, "repMin": 12, "repMax": 15, "targetRir": 1 }
+          ],
+          "restSeconds": 60,
+          "tempo": "2-0-1-1",
+          "cuesEs": [
+            "Enrolla la columna acercando las costillas hacia la pelvis (no bajes con la espalda recta).",
+            "Exhala todo el aire al apretar abajo."
+          ],
+          "incrementKg": { "min": 1.25, "standard": 2.5 }
+        }
+      ]
+    }
+  ]
+}

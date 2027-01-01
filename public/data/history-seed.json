@@ -1,0 +1,12 @@
+{
+  "schemaVersion": "1.0.0",
+  "athleteId": "silvia",
+  "exportedAt": "2027-01-01T10:00:00Z",
+  "deviceId": "seed-initial-v1",
+  "athleteProfile": null,
+  "questionnaireSubmissions": [],
+  "workoutSessions": [],
+  "dailyCheckIns": [],
+  "machineSettings": {},
+  "customAiInsights": []
+}

@@ -1,0 +1,22 @@
+{
+  "projectName": "silvia-entrenos",
+  "githubOwner": "miguelvelezcaceres-a11y",
+  "githubRepo": "silvia-entrenos",
+  "githubRepoUrl": "https://github.com/miguelvelezcaceres-a11y/silvia-entrenos",
+  "githubPagesUrl": "https://miguelvelezcaceres-a11y.github.io/silvia-entrenos/",
+  "googleDrive": {
+    "folderId": "1O09dGGWo3Zb3UWKnPDXHd_qkU3kb5EmJ",
+    "folderUrl": "https://drive.google.com/drive/folders/1O09dGGWo3Zb3UWKnPDXHd_qkU3kb5EmJ",
+    "pwaSyncSubfolderId": "1q2qngH4G8z978kYBfDdlUDUBSzwx4FDx",
+    "pwaSyncSubfolderUrl": "https://drive.google.com/drive/folders/1q2qngH4G8z978kYBfDdlUDUBSzwx4FDx",
+    "masterSpreadsheetId": "1AJdA8BWFEGbeTSvbiz9faKzfG9siTufI05uziUF5QEg",
+    "masterSpreadsheetUrl": "https://docs.google.com/spreadsheets/d/1AJdA8BWFEGbeTSvbiz9faKzfG9siTufI05uziUF5QEg/edit",
+    "docs": {
+      "masterIndexDocId": "1OW00QKzRTeLP7NfPQb8n03m4FTFXu9E7hT5HnoCO-GI",
+      "profileQuestionnaireDocId": "183vki2xlVsxL0lqRBUjpsZQq547s1f2kXy8qzJVMnRo",
+      "activeRoutineDocId": "13k_k37cR-7I05yKUaC2prcZYlLkgu_c5fOQoPe06B20",
+      "adminGuideDocId": "1eNXiVAbyjCh1gZuBPrWMDu8UjEl5GLiyAmuS5RosxzQ",
+      "trainerPlaybookDocId": "1MUSN42t7L64VnAB-oowFMCkGlmVn7bOWgZ8CaUrWvyY"
+    }
+  }
+}

@@ -1,0 +1,85 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "insights-m01-base",
+  "version": "1.0.0",
+  "generatedAt": "2027-01-01T10:00:00Z",
+  "generatedBy": "Agente Entrenador — Análisis Base Mesociclo 1 (Conker)",
+  "periodLabel": "Mesociclo 1 · Calibración y Arranque (v1.0)",
+  "executiveSummary": "Esta vista combina el análisis de tu rutina de 4 días con gráficas dinámicas que se alimentan directamente de tus entrenos. Durante las primeras 2 semanas nuestro objetivo es fijar tus pesos de referencia a RIR 2 con técnica limpia, registrar los asientos de tus máquinas favoritas en Conker y detectar cómo responde tu energía entre días de pierna.",
+  "highlights": [
+    {
+      "id": "hl-split",
+      "tone": "positive",
+      "title": "Separación inteligente de pierna",
+      "detail": "Dividir Pierna A (cuádriceps) y Pierna B (glúteo e isquios) con ≥48–72 h de margen evita acumular fatiga lumbar y mejora tu rendimiento."
+    },
+    {
+      "id": "hl-double-prog",
+      "tone": "neutral",
+      "title": "Control exacto con Doble Progresión",
+      "detail": "En lugar de subir peso al azar, primero consolidas el tope superior del rango en todas las series efectivas y luego subes un escalón pequeño."
+    },
+    {
+      "id": "hl-calibration",
+      "tone": "attention",
+      "title": "Semanas 1–2: foco en precisión y RIR",
+      "detail": "Anota tus series de calentamiento como 'Aprox.' para que no distorsionen tus gráficas de fuerza ni tu volumen efectivo."
+    }
+  ],
+  "charts": [
+    {
+      "id": "weekly-target-budget",
+      "title": "Presupuesto semanal objetivo (Rutina v1.0)",
+      "subtitle": "Series efectivas planificadas por grupo muscular",
+      "chartType": "bar",
+      "unit": "series/semana",
+      "yDomain": [0, 14],
+      "referenceBand": { "min": 10, "max": 12, "label": "Rango óptimo inicial (10–12)" },
+      "dataSource": {
+        "type": "static_series",
+        "labels": ["Cuádriceps", "Glúteo", "Isquios", "Espalda", "Pecho", "Hombro Lat.", "Bíceps", "Tríceps"],
+        "series": [
+          {
+            "name": "Series planificadas",
+            "values": [11, 12, 9, 9, 6, 3, 5, 5],
+            "colorToken": "primary"
+          }
+        ]
+      },
+      "coachCommentary": "Este reparto prioriza tren inferior (cuádriceps, glúteo e isquios) y espalda alta manteniendo una carga muy recuperable para 4 días. Cuando completes el Test Inicial y tus primeras 4 semanas, podré publicar aquí una comparativa real entre lo planificado y lo que estás asimilando."
+    },
+    {
+      "id": "live-weekly-volume",
+      "title": "Tus series efectivas reales (últimos 7 días)",
+      "subtitle": "Consulta en vivo sobre tus registros guardados en el móvil",
+      "chartType": "bar",
+      "unit": "series",
+      "yDomain": [0, "auto"],
+      "dataSource": {
+        "type": "live_query",
+        "query": "weekly_muscle_sets",
+        "lookbackDays": 7
+      },
+      "coachCommentary": "Esta gráfica se actualiza sola en cuanto terminas cada serie efectiva en 'Entrenar'. Sirve para confirmar que no te quedas corta ni te pasas de volumen en ningún músculo."
+    },
+    {
+      "id": "live-readiness-rpe",
+      "title": "Energía y Sueño frente a Esfuerzo de Sesión",
+      "subtitle": "Consulta en vivo de tus últimos 30 días",
+      "chartType": "line",
+      "unit": "puntos",
+      "yDomain": [0, 10],
+      "dataSource": {
+        "type": "live_query",
+        "query": "readiness_vs_rpe",
+        "lookbackDays": 30
+      },
+      "coachCommentary": "Rellenar el check-in diario (10 segundos) te permite ver si un día pesado se debe a haber dormido peor y no a falta de progreso. Si la energía baja a 1–2, prioriza técnica y RIR 2–3."
+    }
+  ],
+  "actionItems": [
+    "Completa el Test Inicial en la pestaña 'Test' para activar tus adaptaciones automáticas (hora punta, seguridad articular y guía de RIR).",
+    "En cada máquina de Conker guarda tu ajuste de asiento y rodillo en 'Rutina' para repetir exactamente la misma biomecánica cada semana.",
+    "Al final de la semana o mes, usa 'Compartir copia' en 'Datos' y súbela a Google Drive ('Sincronizaciones PWA') para que el Agente Entrenador genere tus próximas gráficas y ajustes."
+  ]
+}

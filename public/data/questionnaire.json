@@ -1,0 +1,256 @@
+{
+  "schemaVersion": "1.0.0",
+  "id": "onboarding-silvia-v1",
+  "version": "1.0.0",
+  "titleEs": "Test Inicial de Silvia",
+  "subtitleEs": "Respóndelo en unos 4 minutos para personalizar tu rutina de 4 días en Conker y la experiencia dentro de la app.",
+  "estimatedMinutes": 4,
+  "updatedAt": "2027-01-01T10:00:00Z",
+  "blocks": [
+    {
+      "id": "B1",
+      "titleEs": "1. Gimnasio y Horario",
+      "descriptionEs": "Nos ayuda a ordenar tus días de pierna y priorizar alternativas rápidas si entrenas en hora punta.",
+      "questions": [
+        {
+          "id": "Q01",
+          "promptEs": "¿En qué sede de Conker / Conquer entrenas habitualmente y en qué franja horaria?",
+          "type": "branch_and_slot",
+          "required": true,
+          "options": [
+            { "value": "Oviedo", "labelEs": "Oviedo" },
+            { "value": "Gijón", "labelEs": "Gijón" },
+            { "value": "León", "labelEs": "León" },
+            { "value": "Otra sede", "labelEs": "Otra sede" }
+          ],
+          "fields": [
+            { "key": "timeSlot", "labelEs": "Franja habitual" }
+          ],
+          "ruleSummaryEs": "Si entrenas en tarde punta (17–21h), destaca los botones rápidos de cambio por máquina ocupada."
+        },
+        {
+          "id": "Q02",
+          "promptEs": "¿Qué 4 días de la semana prefieres entrenar normalmente?",
+          "helperEs": "Elige exactamente 4 días. Intentaremos separar Pierna A y Pierna B al menos 48–72 horas.",
+          "type": "multi_select",
+          "required": true,
+          "maxSelect": 4,
+          "options": [
+            { "value": "L", "labelEs": "Lun" },
+            { "value": "M", "labelEs": "Mar" },
+            { "value": "X", "labelEs": "Mié" },
+            { "value": "J", "labelEs": "Jue" },
+            { "value": "V", "labelEs": "Vie" },
+            { "value": "S", "labelEs": "Sáb" },
+            { "value": "D", "labelEs": "Dom" }
+          ],
+          "ruleSummaryEs": "Ordena automáticamente tu calendario semanal para optimizar la recuperación entre los dos días de pierna."
+        },
+        {
+          "id": "Q03",
+          "promptEs": "¿Cuánto tiempo máximo real tienes en sala por sesión?",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            { "value": "45", "labelEs": "45 min", "hintEs": "Modo compacto con descansos ágiles" },
+            { "value": "60", "labelEs": "60 min", "hintEs": "Ideal para la rutina completa" },
+            { "value": "75", "labelEs": "75+ min", "hintEs": "Sin prisas, descansos amplios" }
+          ],
+          "ruleSummaryEs": "Si tienes 45 min, sugiere descansos cortos en accesorios y compactar los últimos 2 ejercicios."
+        }
+      ]
+    },
+    {
+      "id": "B2",
+      "titleEs": "2. Experiencia y Control de Cargas",
+      "descriptionEs": "Ajustamos las ayudas visuales de RIR y los pesos iniciales de tu Semana 1.",
+      "questions": [
+        {
+          "id": "Q04",
+          "promptEs": "¿Cuántos meses llevas entrenando de forma continua con pesas o máquinas?",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            { "value": "3-4", "labelEs": "3–4 meses" },
+            { "value": "5-6", "labelEs": "5–6 meses" },
+            { "value": "6+", "labelEs": "Más de 6 meses" }
+          ],
+          "ruleSummaryEs": "Ajusta el volumen objetivo semanal de referencia (10–12 series si 3–4 m; 12–14 si 5–6+ m)."
+        },
+        {
+          "id": "Q05",
+          "promptEs": "Al terminar una serie, ¿qué tan fácil te resulta saber cuántas repeticiones más podrías hacer (RIR)?",
+          "type": "scale",
+          "required": true,
+          "scaleMin": 1,
+          "scaleMax": 4,
+          "scaleLabels": {
+            "1": "Me cuesta saber mi límite",
+            "2": "A veces dudo",
+            "3": "Bastante claro",
+            "4": "Controlo RIR 1–2 bien"
+          },
+          "ruleSummaryEs": "Si marcas 1 o 2, activamos ayudas visuales sencillas de RIR en cada serie."
+        },
+        {
+          "id": "Q06",
+          "promptEs": "(Opcional) Si recuerdas pesos aproximados recientes (kg), anótalos para calibrar la Semana 1:",
+          "helperEs": "Puedes dejarlos en blanco si prefieres empezar en modo calibración.",
+          "type": "weights_matrix",
+          "required": false,
+          "fields": [
+            { "key": "prensa-inclinada-45", "labelEs": "Prensa de piernas (kg)", "placeholder": "Ej: 60" },
+            { "key": "hip-thrust-maquina", "labelEs": "Hip Thrust (kg)", "placeholder": "Ej: 50" },
+            { "key": "jalon-pecho-polea-neutro", "labelEs": "Jalón al pecho (kg)", "placeholder": "Ej: 30" },
+            { "key": "press-inclinado-mancuernas-30", "labelEs": "Press mancuernas (kg)", "placeholder": "Ej: 10" }
+          ],
+          "ruleSummaryEs": "Pre-rellena tus referencias o activa el modo Semana 1 de Calibración."
+        }
+      ]
+    },
+    {
+      "id": "B3",
+      "titleEs": "3. Objetivos y Foco Muscular",
+      "descriptionEs": "Elige qué priorizar estos próximos 3 meses.",
+      "questions": [
+        {
+          "id": "Q07",
+          "promptEs": "¿Cuál es tu objetivo principal para los próximos 3 meses? (Hasta 2)",
+          "type": "multi_select",
+          "required": true,
+          "maxSelect": 2,
+          "options": [
+            { "value": "tono_masa", "labelEs": "Ganar tono y masa muscular" },
+            { "value": "fuerza_kilos", "labelEs": "Ganar fuerza y mover más kilos" },
+            { "value": "tren_inferior", "labelEs": "Mejorar forma de tren inferior" },
+            { "value": "postura_espalda", "labelEs": "Mejorar postura, espalda y hombros" },
+            { "value": "recomposicion", "labelEs": "Recomposición corporal" }
+          ],
+          "ruleSummaryEs": "Orienta el tono de las gráficas y las recomendaciones del Entrenador."
+        },
+        {
+          "id": "Q08",
+          "promptEs": "¿Qué grupos musculares te hace más ilusión priorizar? (Hasta 3)",
+          "type": "multi_select",
+          "required": true,
+          "maxSelect": 3,
+          "options": [
+            { "value": "gluteo", "labelEs": "Glúteo" },
+            { "value": "cuadriceps", "labelEs": "Cuádriceps" },
+            { "value": "isquios", "labelEs": "Isquios" },
+            { "value": "espalda", "labelEs": "Espalda" },
+            { "value": "hombros", "labelEs": "Hombros" },
+            { "value": "brazos", "labelEs": "Brazos" },
+            { "value": "core", "labelEs": "Abdomen / Core" },
+            { "value": "equilibrado", "labelEs": "Todo equilibrado" }
+          ],
+          "ruleSummaryEs": "Señala los músculos prioritarios para añadir volumen extra o foco en revisiones."
+        }
+      ]
+    },
+    {
+      "id": "B4",
+      "titleEs": "4. Salud Articular y Molestias",
+      "descriptionEs": "La seguridad es lo primero: si alguna zona molesta, sugerimos variantes más amables.",
+      "questions": [
+        {
+          "id": "Q09",
+          "promptEs": "¿Tienes o has tenido molestias al entrenar en alguna de estas zonas?",
+          "type": "multi_select",
+          "required": false,
+          "options": [
+            { "value": "ninguna", "labelEs": "Ninguna" },
+            { "value": "rodillas", "labelEs": "Rodillas" },
+            { "value": "lumbar", "labelEs": "Zona lumbar" },
+            { "value": "hombros", "labelEs": "Hombros" },
+            { "value": "munecas_codos", "labelEs": "Muñecas / Codos" },
+            { "value": "cadera", "labelEs": "Cadera / Ingle" },
+            { "value": "cervicales", "labelEs": "Cervicales" }
+          ],
+          "ruleSummaryEs": "Activa sustituciones protectoras (ej. máquina Hip Thrust/Prensa ante lumbar, agarres neutros ante hombros)."
+        }
+      ]
+    },
+    {
+      "id": "B5",
+      "titleEs": "5. Preferencias de Material y Ejercicios",
+      "descriptionEs": "Para que disfrutes cada sesión y mantengas adherencia.",
+      "questions": [
+        {
+          "id": "Q10",
+          "promptEs": "¿Qué tipo de material disfrutas más y te da más seguridad en Conker?",
+          "type": "multi_select",
+          "required": false,
+          "options": [
+            { "value": "maquinas", "labelEs": "Máquinas guiadas y placas" },
+            { "value": "poleas", "labelEs": "Poleas" },
+            { "value": "mancuernas", "labelEs": "Mancuernas" },
+            { "value": "barra_multipower", "labelEs": "Barra libre / Multipower" },
+            { "value": "todo", "labelEs": "Me gusta combinar todo" }
+          ],
+          "ruleSummaryEs": "Prioriza tus máquinas o material preferido en los reemplazos recomendados."
+        },
+        {
+          "id": "Q11",
+          "promptEs": "Marca si algún ejercicio te encanta (👍) o prefieres evitarlo (👎):",
+          "type": "exercise_prefs",
+          "required": false,
+          "exercises": [
+            { "id": "sentadilla-hack-maquina", "labelEs": "Sentadilla Hack" },
+            { "id": "prensa-inclinada-45", "labelEs": "Prensa 45°" },
+            { "id": "zancada-bulgara-mancuernas", "labelEs": "Zancada Búlgara" },
+            { "id": "hip-thrust-maquina", "labelEs": "Hip Thrust" },
+            { "id": "peso-muerto-rumano-mancuernas", "labelEs": "Peso Muerto Rumano" },
+            { "id": "jalon-pecho-polea-neutro", "labelEs": "Jalón al Pecho" },
+            { "id": "press-inclinado-mancuernas-30", "labelEs": "Press Inclinado" }
+          ],
+          "ruleSummaryEs": "Mantiene tus favoritos y propone alternativa automática para los que prefieras evitar."
+        }
+      ]
+    },
+    {
+      "id": "B6",
+      "titleEs": "6. Recuperación y Estilo de Vida",
+      "descriptionEs": "Ayuda al entrenador a interpretar tus check-ins diarios con contexto real.",
+      "questions": [
+        {
+          "id": "Q12",
+          "promptEs": "En una semana normal, ¿cómo son tu sueño, tu estrés y tu actividad diaria?",
+          "type": "recovery_sliders",
+          "required": false,
+          "ruleSummaryEs": "Fija tu línea base de recuperación para detectar fatiga real frente a días normales."
+        },
+        {
+          "id": "Q13",
+          "promptEs": "(Opcional) ¿Quieres añadir una etiqueta discreta de fase del ciclo en tu check-in diario?",
+          "helperEs": "Totalmente privada y opcional en tu dispositivo.",
+          "type": "toggle",
+          "required": false,
+          "options": [
+            { "value": "true", "labelEs": "Sí, activar etiqueta opcional" },
+            { "value": "false", "labelEs": "No hace falta" }
+          ],
+          "ruleSummaryEs": "Si se activa, añade un selector discreto en el check-in diario para contextualizar bajadas puntuales de energía."
+        }
+      ]
+    },
+    {
+      "id": "B7",
+      "titleEs": "7. Preferencia de Registro en la App",
+      "descriptionEs": "Puedes cambiar este modo en cualquier momento.",
+      "questions": [
+        {
+          "id": "Q14",
+          "promptEs": "¿Cómo prefieres registrar tus entrenamientos en el gimnasio?",
+          "type": "single_select",
+          "required": true,
+          "options": [
+            { "value": "quick", "labelEs": "Modo Rápido", "hintEs": "Peso + Reps + RIR en 3 toques" },
+            { "value": "detailed", "labelEs": "Modo Detallado", "hintEs": "Incluye notas por serie, claves técnicas y temporizador visible" }
+          ],
+          "ruleSummaryEs": "Ajusta la densidad visual por defecto de la pantalla Entrenar."
+        }
+      ]
+    }
+  ]
+}

@@ -1,6 +1,8 @@
-# 02 — Rutina Activa 4 Días Conker (v1.0) y Guía de Progresión
+# 02 — Rutina Activa 4 Días Conquer FitClub Gijón (v1.1) y Guía de Progresión
 
-- **Versión de prescripción:** `2027-M01-v1.0`
+- **Versión de prescripción:** `2027-M01-v1.1`
+- **Instalación de referencia:** Conquer FitClub Gijón (C/ Antonio Gaudí y Cornet, 23 · Polígono de Roces · 700+ m² · 365 días `L–V 6:00–00:00 / S 8:00–23:00 / D 10:00–20:00`).
+- **Maquinaria verificada:** Hammer Strength®, Nautilus® (*Glute Drive*), Fitland®, Matrix®, Hoist® y Gymleco® (cada variante mantiene su propio `exerciseId` para respetar curvas de resistencia y guardar ajustes de asiento/pin).
 - **Modelo de progresión:** Doble Progresión guiada + Autorregulación por RIR
 - **Autor:** Agente Entrenador Personal (sincronizado con `public/data/routine.json`)
 - **Frecuencia:** 4 días/semana (~55–60 min/sesión incluyendo calentamiento)
@@ -91,4 +93,5 @@ Separamos `LEGS_A` (cuádriceps / anterior) y `LEGS_B` (glúteo e isquios / post
 
 ## Historial de Versiones
 
+- **`2027-M01-v1.1` (2027-01-01):** Actualización con datos reales de Conquer FitClub Gijón (Polígono de Roces · 700+ m² · 365 días · Hammer Strength, Nautilus *Glute Drive*, Fitland, Matrix, Hoist, Gymleco) y estética móvil *Atardecer en la costa*.
 - **`2027-M01-v1.0` (2027-01-01):** Creación inicial refinada de 4 días adaptada a Conker / Conquer FitClub con alternativas 1-tap y tempos estandarizados.

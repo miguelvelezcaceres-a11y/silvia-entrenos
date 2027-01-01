@@ -7,11 +7,14 @@ import type {
   QuestionnaireSubmission,
 } from '../../types/models';
 
+import { IconChevronLeft } from '../ui/Icons';
+
 interface QuestionnaireViewProps {
   schema: QuestionnaireSchema;
   latestSubmission: QuestionnaireSubmission | null;
   profile: AthleteProfile | null;
   onSubmit: (answers: QuestionnaireAnswer[]) => Promise<void>;
+  onBack?: () => void;
 }
 
 const DEFAULT_TIME_SLOTS = [
@@ -25,7 +28,7 @@ function buildInitialMap(
   latestSubmission: QuestionnaireSubmission | null
 ): Record<string, QuestionAnswerValue> {
   const map: Record<string, QuestionAnswerValue> = {
-    Q01: { branch: 'Oviedo', timeSlot: 'Tarde punta (17–21 h)' },
+    Q01: { branch: 'Gijón (Roces)', timeSlot: 'Tarde punta (17–21 h)' },
     Q02: ['L', 'M', 'J', 'V'],
     Q03: '60',
     Q04: '5-6',
@@ -53,6 +56,7 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
   latestSubmission,
   profile,
   onSubmit,
+  onBack,
 }) => {
   const [answersMap, setAnswersMap] = useState<Record<string, QuestionAnswerValue>>(() =>
     buildInitialMap(latestSubmission)
@@ -128,8 +132,19 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
   };
 
   return (
-    <section aria-labelledby="questionnaire-heading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section aria-labelledby="questionnaire-heading" className="view-stack">
       <div className="page-header">
+        {onBack && (
+          <button
+            type="button"
+            className="btn-ghost"
+            style={{ alignSelf: 'flex-start', paddingLeft: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            onClick={onBack}
+          >
+            <IconChevronLeft size={18} />
+            <span>Perfil</span>
+          </button>
+        )}
         <h1 id="questionnaire-heading" className="page-title">
           {schema.titleEs}
         </h1>
@@ -158,8 +173,8 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
       {profile && (
         <div id="profile-adaptations-summary" className="card">
           <div className="row-between">
-            <h2 className="card-title">Adaptaciones activas para ti</h2>
-            <span className="badge badge-success">Personalizado</span>
+            <h2 className="card-title">Adaptaciones activas</h2>
+            <span className="badge badge-sage">Listo</span>
           </div>
           <p className="card-subtitle">
             Sede: <strong>{profile.gymFacility.branch}</strong> · Franja:{' '}
@@ -343,7 +358,7 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
                               <div className="pref-btn-group">
                                 <button
                                   type="button"
-                                  className={`chip ${pref === 'like' ? 'selected-green' : ''}`}
+                                  className={`chip ${pref === 'like' ? 'selected-sage' : ''}`}
                                   data-option-value={`${ex.id}:like`}
                                   onClick={() =>
                                     setValue(q.id, {
@@ -356,7 +371,7 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
                                 </button>
                                 <button
                                   type="button"
-                                  className={`chip ${pref === 'dislike' ? 'selected-red' : ''}`}
+                                  className={`chip ${pref === 'dislike' ? 'selected' : ''}`}
                                   data-option-value={`${ex.id}:dislike`}
                                   onClick={() =>
                                     setValue(q.id, {

@@ -21,6 +21,8 @@ import type {
   WorkoutSessionLog,
 } from '../../types/models';
 import { generateId, todayIsoDate } from '../../utils/id';
+import { IconCheck, IconFlame, IconLeaf, IconSwap } from '../ui/Icons';
+import { ExerciseThumbIllustration, WeeklyProgressRing } from '../ui/MinimalIllustrations';
 import { DailyCheckInCard } from './DailyCheckInCard';
 import { RestTimerBar } from './RestTimerBar';
 
@@ -37,6 +39,7 @@ interface ActiveWorkoutViewProps {
   onSelectSlotVariant: (slotOrder: string, variantId: string) => void;
   onSaveDailyCheckIn: (checkIn: DailyCheckInLog) => Promise<void>;
   onSaveSession: (session: WorkoutSessionLog) => Promise<void>;
+  onSessionActiveChange?: (active: boolean) => void;
 }
 
 interface DraftSetRow {
@@ -87,6 +90,20 @@ function getPreviousWorkingSetsForExercise(
   return [];
 }
 
+function formatLongDateEs(isoDate: string): string {
+  try {
+    const [y, m, d] = isoDate.split('-').map(Number);
+    const dt = new Date(y, (m || 1) - 1, d || 1);
+    return dt.toLocaleDateString('es-ES', {
+      weekday: 'long',
+      day: 'numeric',
+      month: 'long',
+    });
+  } catch {
+    return isoDate;
+  }
+}
+
 export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   routine,
   profile,
@@ -100,6 +117,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   onSelectSlotVariant,
   onSaveDailyCheckIn,
   onSaveSession,
+  onSessionActiveChange,
 }) => {
   const defaultDay = useMemo(
     () => initialDayCode ?? suggestNextDay(routine, workoutSessions, profile),
@@ -116,6 +134,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   const [sessionFeeling, setSessionFeeling] = useState<SessionFeeling>('good');
   const [sessionNotes, setSessionNotes] = useState('');
   const [openSwapSlot, setOpenSwapSlot] = useState<string | null>(null);
+  const [expandedExerciseId, setExpandedExerciseId] = useState<string | null>(null);
   const [restEndsAtMs, setRestEndsAtMs] = useState<number | null>(null);
   const [savedBanner, setSavedBanner] = useState<string | null>(null);
 
@@ -125,10 +144,55 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     }
   }, [initialDayCode, activeSessionId]);
 
+  useEffect(() => {
+    onSessionActiveChange?.(Boolean(activeSessionId));
+    return () => onSessionActiveChange?.(false);
+  }, [activeSessionId, onSessionActiveChange]);
+
   const currentDay = routine.days.find((d) => d.dayCode === selectedDayCode) ?? routine.days[0];
   const todayCheckIn = dailyCheckIns.find((c) => c.date === sessionDate) ?? null;
   const isQuickMode = profile?.uiPreferences.loggingMode === 'quick';
-  const showRirHelper = profile?.showRirHelper ?? true;
+  const showRirHelper = profile?.showRirHelper ?? false;
+
+  // Estadísticas semanales para el Anillo de Inicio
+  const sessionsLast7Days = useMemo(() => {
+    const cutoff = new Date(Date.now() - 7 * 86400_000).toISOString().slice(0, 10);
+    return workoutSessions.filter((s) => s.date >= cutoff).length;
+  }, [workoutSessions]);
+
+  const streakWeeks = useMemo(() => {
+    if (workoutSessions.length === 0) return 0;
+    const uniqueWeeks = new Set<string>();
+    for (const s of workoutSessions) {
+      const dt = new Date(s.date + 'T12:00:00');
+      const weekNum = Math.floor(dt.getTime() / (7 * 86400_000));
+      uniqueWeeks.add(String(weekNum));
+    }
+    return uniqueWeeks.size;
+  }, [workoutSessions]);
+
+  const muscleChips = useMemo(() => {
+    const muscleLabels: Record<string, string> = {
+      cuadriceps: 'Cuádriceps',
+      gluteo: 'Glúteo',
+      isquios: 'Isquios',
+      espalda: 'Espalda',
+      pecho: 'Pecho',
+      hombro_anterior: 'Hombro',
+      hombro_lateral: 'Hombro lateral',
+      hombro_posterior: 'Hombro post.',
+      biceps: 'Bíceps',
+      triceps: 'Tríceps',
+      aductores: 'Aductores',
+      gemelo: 'Gemelo',
+      core: 'Core',
+    };
+    const seen = new Set<string>();
+    for (const slot of currentDay.exercises) {
+      seen.add(muscleLabels[slot.primaryMuscle] ?? slot.primaryMuscle.replace('_', ' '));
+    }
+    return Array.from(seen);
+  }, [currentDay]);
 
   const historicalWorkingSets = useMemo(() => {
     const out: SetLogEntry[] = [];
@@ -149,7 +213,9 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     const baseline = profile?.baselineWeights[exerciseId]?.weightKg;
     const advice = evaluateDoubleProgression(slot, prevSets, todayCheckIn, baseline);
     const preWeight =
-      advice.suggestedWeightKg !== undefined ? String(advice.suggestedWeightKg).replace('.', ',') : '';
+      advice.suggestedWeightKg !== undefined
+        ? String(advice.suggestedWeightKg).replace('.', ',')
+        : '';
     return slot.workingSets.map((ws, idx) => ({
       id: generateId('set'),
       setNumber: idx + 1,
@@ -169,12 +235,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     const initialSets: Record<string, DraftSetRow[]> = {};
     const initialFb: Record<string, ExerciseFeedbackLog> = {};
 
+    let firstVariantId: string | null = null;
     for (const slot of currentDay.exercises) {
       const chosenId =
         activeSlotSwaps[slot.slotOrder] ??
         profile?.recommendedSlotSwaps[slot.slotOrder] ??
         slot.primaryVariant.id;
       const variant = resolveActiveVariant(slot, chosenId);
+      if (!firstVariantId) firstVariantId = variant.id;
       initialSets[variant.id] = buildInitialRowsForSlot(slot, variant.id);
       initialFb[variant.id] = {
         exerciseId: variant.id,
@@ -187,6 +255,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     setStartedAt(nowIso);
     setSetsByExercise(initialSets);
     setExerciseFeedback(initialFb);
+    setExpandedExerciseId(firstVariantId);
     setSavedBanner(null);
   };
 
@@ -210,7 +279,6 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
       const rows = nextSetsMap[variant.id] ?? [];
 
       for (const row of rows) {
-        if (!row.completed && !options?.markCompleted) continue;
         if (!row.completed) continue;
         const parsedW = parseLocaleDecimal(row.weightText);
         const weightKg = parsedW.ok ? parsedW.value ?? 0 : 0;
@@ -328,7 +396,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
         ...prev,
         [exerciseId]: (prev[exerciseId] ?? []).map((r) =>
           r.setNumber === setNumber
-            ? { ...r, error: 'Introduce un número entero de repeticiones (≥1).' }
+            ? { ...r, error: 'Introduce repeticiones válidas (≥1).' }
             : r
         ),
       }));
@@ -354,6 +422,30 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
     await serializeAndPersist(nextMap, exerciseFeedback);
 
     if (target.setType !== 'warmup') {
+      setRestEndsAtMs(Date.now() + slot.restSeconds * 1000);
+    }
+  };
+
+  const handleToggleExerciseDone = async (slot: RoutineExerciseSlot, exerciseId: string) => {
+    const rows = setsByExercise[exerciseId] ?? [];
+    const working = rows.filter((r) => r.setType !== 'warmup');
+    const allDone = working.length > 0 && working.every((r) => r.completed);
+    const nextRows = rows.map((r) => {
+      if (r.setType === 'warmup') return r;
+      if (allDone) return { ...r, completed: false, isPr: false };
+      const parsed = parseLocaleDecimal(r.weightText);
+      return {
+        ...r,
+        weightText: parsed.ok ? r.weightText : '0',
+        completed: true,
+        error: undefined,
+      };
+    });
+    const nextMap = { ...setsByExercise, [exerciseId]: nextRows };
+    setSetsByExercise(nextMap);
+    await serializeAndPersist(nextMap, exerciseFeedback);
+    if (!allDone) {
+      setExpandedExerciseId(null);
       setRestEndsAtMs(Date.now() + slot.restSeconds * 1000);
     }
   };
@@ -400,6 +492,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
         jointComfort: 'green',
       },
     }));
+    setExpandedExerciseId(newVariantId);
     setOpenSwapSlot(null);
   };
 
@@ -420,186 +513,300 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
   const handleFinishSession = async () => {
     await serializeAndPersist(setsByExercise, exerciseFeedback, { markCompleted: true });
     setRestEndsAtMs(null);
-    setSavedBanner(
-      `Sesión de ${currentDay.shortTitleEs} (${sessionDate}) guardada en tu histórico. ¡Gran trabajo hoy!`
-    );
+    setSavedBanner(`Bien hecho, Silvia. Tu sesión de ${currentDay.shortTitleEs} ha quedado guardada.`);
   };
 
+  // PANTALLA 1: INICIO (cuando no hay sesión activa abierta)
+  if (!activeSessionId) {
+    const pctWeek = Math.min(100, Math.round((sessionsLast7Days / 4) * 100));
+    return (
+      <section className="view-stack" aria-labelledby="workout-heading">
+        <div className="page-header">
+          <span className="micro-label">{formatLongDateEs(sessionDate)}</span>
+          <h1 id="workout-heading" className="page-title">
+            Hola, Silvia
+          </h1>
+          <p className="page-subtitle">Tu momento de hoy, poco a poco.</p>
+        </div>
+
+        {savedBanner && (
+          <div id="workout-saved-banner" className="banner success" role="status">
+            <strong>Sesión guardada</strong>
+            <span>{savedBanner}</span>
+          </div>
+        )}
+
+        {/* Tarjeta protagonista con degradado firma y foto de atardecer costero */}
+        <article className="hero-signature-card">
+          <img
+            src="./images/sunset-coast.jpg"
+            alt=""
+            className="hero-bg-photo"
+            aria-hidden="true"
+          />
+          <div className="hero-scrim" aria-hidden="true" />
+          <div className="hero-content">
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 4 }}>
+              <span className="hero-eyebrow">Entrenamiento de hoy</span>
+              <h2 className="hero-title">{currentDay.shortTitleEs}</h2>
+              <p className="hero-meta">
+                {currentDay.focusEs} · ~{currentDay.estimatedMinutes} min
+              </p>
+            </div>
+
+            <div className="hero-controls-row">
+              <select
+                id="workout-day-select"
+                aria-label="Seleccionar día de rutina"
+                className="hero-select"
+                value={selectedDayCode}
+                onChange={(e) => setSelectedDayCode(e.target.value as DayCode)}
+              >
+                {routine.days.map((d) => (
+                  <option key={d.dayCode} value={d.dayCode}>
+                    {d.shortTitleEs}
+                  </option>
+                ))}
+              </select>
+              <input
+                id="workout-date-input"
+                aria-label="Fecha de la sesión"
+                type="date"
+                className="hero-date tabular"
+                value={sessionDate}
+                onChange={(e) => setSessionDate(e.target.value)}
+              />
+            </div>
+
+            <button
+              id="start-workout-btn"
+              type="button"
+              className="hero-btn"
+              onClick={handleStartSession}
+            >
+              Empezar
+            </button>
+          </div>
+        </article>
+
+        {/* Anillo de progreso semanal */}
+        <div className="card">
+          <div className="ring-card-row">
+            <WeeklyProgressRing completed={Math.min(4, sessionsLast7Days)} target={4} />
+            <div style={{ flex: 1, display: 'flex', flexDirection: 'column', gap: 8 }}>
+              <div>
+                <h2 className="card-title">Tu semana</h2>
+                <p className="card-subtitle">
+                  {sessionsLast7Days >= 4
+                    ? 'Semana completada, bien hecho.'
+                    : Math.max(0, 4 - sessionsLast7Days) === 1
+                      ? '1 sesión para cerrar el ciclo.'
+                      : `${Math.max(0, 4 - sessionsLast7Days)} sesiones para cerrar el ciclo.`}
+                </p>
+              </div>
+              <div className="progress-track" aria-hidden="true">
+                <div className="progress-fill" style={{ width: `${pctWeek}%` }} />
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Dos tarjetas pequeñas: Racha y Próximo descanso */}
+        <div className="grid-2">
+          <div className="card" style={{ gap: 10 }}>
+            <div className="icon-circle gold">
+              <IconFlame size={20} />
+            </div>
+            <div>
+              <div className="stat-value">
+                {streakWeeks} {streakWeeks === 1 ? 'sem.' : 'sem.'}
+              </div>
+              <div className="card-subtitle">Racha activa</div>
+            </div>
+          </div>
+          <div className="card" style={{ gap: 10 }}>
+            <div className="icon-circle sage">
+              <IconLeaf size={20} />
+            </div>
+            <div>
+              <div className="stat-value">Miércoles</div>
+              <div className="card-subtitle">Próximo descanso</div>
+            </div>
+          </div>
+        </div>
+
+        {!hasOnboardingSubmission && (
+          <div className="card-flat">
+            <h2 className="card-title">Cuéntanos un poco sobre ti</h2>
+            <p className="card-subtitle">
+              Un test tranquilo de 4 minutos para ajustar tu rutina a tus preferencias en Conquer
+              FitClub Gijón.
+            </p>
+            <button
+              id="open-onboarding-cta"
+              type="button"
+              className="btn btn-secondary btn-full"
+              onClick={onOpenOnboarding}
+            >
+              Hacer Test Inicial
+            </button>
+          </div>
+        )}
+
+        <DailyCheckInCard
+          checkIns={dailyCheckIns}
+          enableCycleTag={profile?.uiPreferences.enableCycleTag ?? false}
+          onSave={onSaveDailyCheckIn}
+        />
+      </section>
+    );
+  }
+
+  // PANTALLA 2: ENTRENAMIENTO DEL DÍA (sesión activa)
   return (
-    <section aria-labelledby="workout-heading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
-      <div className="page-header">
-        <h1 id="workout-heading" className="page-title">
-          Entrenamiento de Hoy
-        </h1>
-        <p className="page-subtitle">
-          Consulta tu objetivo de hoy, registra pesos (admite coma decimal, ej. 42,5) y guarda cómo
-          te has encontrado.
-        </p>
+    <section className="view-stack" aria-labelledby="workout-heading">
+      <div className="photo-banner">
+        <img
+          src="./images/workout-light.jpg"
+          alt="Rincón luminoso de entrenamiento en luz natural de atardecer"
+        />
+        <div className="photo-banner-scrim" />
+        <div className="photo-banner-text">
+          <span className="hero-eyebrow" style={{ marginBottom: 2 }}>
+            {formatLongDateEs(sessionDate)} · ~{currentDay.estimatedMinutes} min
+          </span>
+          <h1 id="workout-heading" className="photo-banner-title">
+            {currentDay.shortTitleEs}
+          </h1>
+          <p className="photo-banner-sub">Conquer FitClub Gijón · Poco a poco</p>
+        </div>
       </div>
 
-      {!hasOnboardingSubmission && (
-        <div className="banner accent">
-          <strong>Personaliza tu rutina en 4 minutos</strong>
-          <p style={{ margin: 0 }}>
-            Completa el Test Inicial para activar sustituciones por molestias, guía visual de RIR y
-            orden óptimo de tus 4 días.
-          </p>
-          <button
-            id="open-onboarding-cta"
-            type="button"
-            className="btn btn-primary btn-sm"
-            onClick={onOpenOnboarding}
-          >
-            Hacer Test Inicial
-          </button>
+      <div className="row-between">
+        <div className="chips-scroll" aria-label="Grupos musculares de la sesión">
+          {muscleChips.map((m, idx) => (
+            <span key={m} className={`chip ${idx === 0 ? 'selected' : ''}`}>
+              {m.charAt(0).toUpperCase() + m.slice(1)}
+            </span>
+          ))}
         </div>
-      )}
+        <button
+          type="button"
+          className="btn-ghost"
+          onClick={() => {
+            setActiveSessionId(null);
+            setRestEndsAtMs(null);
+          }}
+        >
+          Volver
+        </button>
+      </div>
 
       {savedBanner && (
         <div id="workout-saved-banner" className="banner success" role="status">
-          <strong>Sesión completada</strong>
+          <strong>Sesión guardada</strong>
           <span>{savedBanner}</span>
         </div>
       )}
 
-      <div className="card">
-        <div className="grid-2">
-          <div className="field">
-            <label className="field-label" htmlFor="workout-day-select">
-              Día de rutina
-            </label>
-            <select
-              id="workout-day-select"
-              className="select"
-              value={selectedDayCode}
-              disabled={Boolean(activeSessionId)}
-              onChange={(e) => setSelectedDayCode(e.target.value as DayCode)}
-            >
-              {routine.days.map((d) => (
-                <option key={d.dayCode} value={d.dayCode}>
-                  {d.shortTitleEs} · {d.order}
-                </option>
-              ))}
-            </select>
-          </div>
-          <div className="field">
-            <label className="field-label" htmlFor="workout-date-input">
-              Fecha de la sesión
-            </label>
-            <input
-              id="workout-date-input"
-              type="date"
-              className="input tabular"
-              value={sessionDate}
-              onChange={(e) => setSessionDate(e.target.value)}
-            />
-          </div>
+      {showRirHelper && (
+        <div className="banner info">
+          <strong>Guía suave de RIR:</strong> RIR 2 significa poder hacer 2 repeticiones más con
+          buena técnica; RIR 1, solo una más.
         </div>
-        {!activeSessionId ? (
-          <button
-            id="start-workout-btn"
-            type="button"
-            className="btn btn-primary btn-full"
-            onClick={handleStartSession}
+      )}
+
+      {currentDay.exercises.map((slot) => {
+        const chosenId =
+          activeSlotSwaps[slot.slotOrder] ??
+          profile?.recommendedSlotSwaps[slot.slotOrder] ??
+          slot.primaryVariant.id;
+        const variant = resolveActiveVariant(slot, chosenId);
+        const prevSets = getPreviousWorkingSetsForExercise(
+          workoutSessions,
+          variant.id,
+          activeSessionId
+        );
+        const baselineKg = profile?.baselineWeights[variant.id]?.weightKg;
+        const advice = evaluateDoubleProgression(slot, prevSets, todayCheckIn, baselineKg);
+        const warmupSteps = advice.suggestedWeightKg
+          ? calculateWarmupRamp(advice.suggestedWeightKg, slot.isHeavyLowerCompound)
+          : [];
+        const rows = setsByExercise[variant.id] ?? [];
+        const workingRows = rows.filter((r) => r.setType !== 'warmup');
+        const allExerciseDone =
+          workingRows.length > 0 && workingRows.every((r) => r.completed);
+        const fb = exerciseFeedback[variant.id] ?? {
+          exerciseId: variant.id,
+          slotOrder: slot.slotOrder,
+          jointComfort: 'green' as JointComfort,
+        };
+        const machineNote = machineSettings[variant.id]?.note;
+        const isSwapOpen = openSwapSlot === slot.slotOrder;
+        const isExpanded = expandedExerciseId === variant.id;
+
+        return (
+          <article
+            key={slot.slotOrder}
+            className="card"
+            data-logger-exercise-id={variant.id}
           >
-            Empezar {currentDay.shortTitleEs}
-          </button>
-        ) : (
-          <div className="row-between">
-            <span className="badge badge-success">Sesión en curso</span>
-            <button
-              type="button"
-              className="btn btn-ghost btn-sm"
-              onClick={() => {
-                setActiveSessionId(null);
-                setRestEndsAtMs(null);
-              }}
-            >
-              Cambiar día
-            </button>
-          </div>
-        )}
-      </div>
-
-      <DailyCheckInCard
-        checkIns={dailyCheckIns}
-        enableCycleTag={profile?.uiPreferences.enableCycleTag ?? false}
-        onSave={onSaveDailyCheckIn}
-      />
-
-      {activeSessionId && (
-        <>
-          {showRirHelper && (
-            <div className="banner info">
-              <strong>Guía rápida de RIR (Repeticiones en Recámara):</strong>{' '}
-              <span>
-                RIR 2 = podrías hacer 2 más con buena técnica · RIR 1 = solo te queda 1 · RIR 0 =
-                límite técnico limpio.
-              </span>
-            </div>
-          )}
-
-          {currentDay.exercises.map((slot) => {
-            const chosenId =
-              activeSlotSwaps[slot.slotOrder] ??
-              profile?.recommendedSlotSwaps[slot.slotOrder] ??
-              slot.primaryVariant.id;
-            const variant = resolveActiveVariant(slot, chosenId);
-            const prevSets = getPreviousWorkingSetsForExercise(
-              workoutSessions,
-              variant.id,
-              activeSessionId
-            );
-            const baselineKg = profile?.baselineWeights[variant.id]?.weightKg;
-            const advice = evaluateDoubleProgression(slot, prevSets, todayCheckIn, baselineKg);
-            const warmupSteps = advice.suggestedWeightKg
-              ? calculateWarmupRamp(advice.suggestedWeightKg, slot.isHeavyLowerCompound)
-              : [];
-            const rows = setsByExercise[variant.id] ?? [];
-            const fb = exerciseFeedback[variant.id] ?? {
-              exerciseId: variant.id,
-              slotOrder: slot.slotOrder,
-              jointComfort: 'green' as JointComfort,
-            };
-            const machineNote = machineSettings[variant.id]?.note;
-            const isSwapOpen = openSwapSlot === slot.slotOrder;
-
-            return (
-              <article
-                key={slot.slotOrder}
-                className="card"
-                data-logger-exercise-id={variant.id}
+            <div className="exercise-card-head">
+              <ExerciseThumbIllustration muscle={slot.primaryMuscle} />
+              <div
+                style={{ flex: 1, minWidth: 0, cursor: 'pointer' }}
+                onClick={() =>
+                  setExpandedExerciseId(expandedExerciseId === variant.id ? null : variant.id)
+                }
               >
-                <div className="row-between" style={{ alignItems: 'flex-start' }}>
-                  <div style={{ flex: 1 }}>
-                    <div className="row-gap" style={{ marginBottom: 4 }}>
-                      <span className="badge badge-primary tabular">{slot.slotOrder}</span>
-                      <span
-                        className={`badge ${
-                          advice.status === 'unlock_increase'
-                            ? 'badge-success'
-                            : advice.status === 'autoregulate_low_energy'
-                              ? 'badge-warning'
-                              : 'badge-neutral'
-                        }`}
-                      >
-                        {advice.badgeEs}
-                      </span>
-                    </div>
-                    <h2 className="card-title">{variant.nameEs}</h2>
-                    <p className="card-subtitle">
-                      {slot.workingSets[0].repMin}–{slot.workingSets[0].repMax} reps · RIR{' '}
-                      {slot.workingSets[0].targetRir} · Descanso {slot.restSeconds} s
-                      {machineNote ? ` · Ajuste: ${machineNote}` : ''}
-                    </p>
-                  </div>
+                <h2 className={`card-title ${allExerciseDone ? 'done-text' : ''}`}>
+                  {variant.nameEs}
+                </h2>
+                <p className="card-subtitle">
+                  {slot.workingSets.length} × {slot.workingSets[0].repMin}–
+                  {slot.workingSets[0].repMax} reps · RIR {slot.workingSets[0].targetRir} ·{' '}
+                  {slot.restSeconds}s
+                  {machineNote ? ` · ${machineNote}` : ''}
+                </p>
+              </div>
+              <button
+                type="button"
+                className={`exercise-check ${allExerciseDone ? 'done' : ''}`}
+                aria-label={
+                  allExerciseDone
+                    ? `Desmarcar ${variant.nameEs}`
+                    : `Marcar ${variant.nameEs} completado`
+                }
+                aria-pressed={allExerciseDone}
+                onClick={() => handleToggleExerciseDone(slot, variant.id)}
+              >
+                {allExerciseDone && (
+                  <span style={{ color: '#FFFDF9', display: 'grid' }}>
+                    <IconCheck size={16} />
+                  </span>
+                )}
+              </button>
+            </div>
+
+            {isExpanded && (
+              <>
+                <div className="row-between">
+                  <span
+                    className={`badge ${
+                      advice.status === 'unlock_increase' ? 'badge-sage' : ''
+                    }`}
+                  >
+                    {advice.badgeEs}
+                  </span>
                   <button
                     id={`swap-active-exercise-${slot.slotOrder}`}
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="btn-ghost"
+                    style={{ display: 'inline-flex', alignItems: 'center', gap: 4 }}
                     onClick={() => setOpenSwapSlot(isSwapOpen ? null : slot.slotOrder)}
                   >
-                    {isSwapOpen ? 'Cerrar' : 'Cambiar'}
+                    <IconSwap size={16} />
+                    <span>{isSwapOpen ? 'Cerrar' : 'Cambiar'}</span>
                   </button>
                 </div>
 
@@ -610,7 +817,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                       className={`swap-option-btn ${variant.id === slot.primaryVariant.id ? 'active' : ''}`}
                       onClick={() => handleSwapInSession(slot, slot.primaryVariant.id)}
                     >
-                      <strong>{slot.primaryVariant.nameEs} (Titular)</strong>
+                      <strong style={{ fontSize: 13 }}>{slot.primaryVariant.nameEs} (Titular)</strong>
                     </button>
                     {slot.swapVariants.map((sw) => (
                       <button
@@ -619,26 +826,22 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         className={`swap-option-btn ${variant.id === sw.id ? 'active' : ''}`}
                         onClick={() => handleSwapInSession(slot, sw.id)}
                       >
-                        <strong>{sw.nameEs}</strong>
+                        <strong style={{ fontSize: 13 }}>{sw.nameEs}</strong>
                       </button>
                     ))}
                   </div>
                 )}
 
-                <div
-                  id={`target-advisor-${variant.id}`}
-                  className="card-muted"
-                  style={{ fontSize: 12, lineHeight: 1.45 }}
-                >
+                <div id={`target-advisor-${variant.id}`} className="card-muted" style={{ fontSize: 12 }}>
                   {advice.previousSummaryEs && (
-                    <div style={{ fontWeight: 700, marginBottom: 2 }}>
+                    <div style={{ fontWeight: 600, marginBottom: 2 }}>
                       {advice.previousSummaryEs}
                     </div>
                   )}
-                  <div>{advice.messageEs}</div>
+                  <div style={{ color: 'var(--text-muted)' }}>{advice.messageEs}</div>
                   {warmupSteps.length > 0 && (
                     <div style={{ marginTop: 4, color: 'var(--text-muted)' }}>
-                      Aprox. sugeridas:{' '}
+                      Aprox.:{' '}
                       {warmupSteps
                         .map((st) => `${formatKgEs(st.weightKg)} × ${st.reps}`)
                         .join(' · ')}
@@ -653,16 +856,16 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                       className={`set-row ${row.completed ? 'completed' : ''}`}
                       data-set-row={`${variant.id}-${row.setNumber}`}
                     >
-                      <div className="set-row-top">
+                      <div className="row-between">
                         <div className="row-gap">
-                          <span className="set-index-label tabular">Serie {row.setNumber}</span>
-                          {row.isPr && <span className="badge badge-success">PR</span>}
+                          <span className="micro-label">Serie {row.setNumber}</span>
+                          {row.isPr && <span className="badge badge-gold">Logro</span>}
                         </div>
                         <select
                           id={`set-type-${variant.id}-${row.setNumber}`}
                           aria-label={`Tipo de serie ${row.setNumber}`}
                           className="select"
-                          style={{ minHeight: 32, padding: '2px 8px', width: 'auto', fontSize: 12 }}
+                          style={{ minHeight: 32, padding: '2px 10px', width: 'auto', fontSize: 12 }}
                           value={row.setType}
                           onChange={(e) =>
                             updateSetRow(variant.id, row.setNumber, {
@@ -764,14 +967,19 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         <button
                           id={`set-complete-${variant.id}-${row.setNumber}`}
                           type="button"
-                          className={`set-check-btn ${row.completed ? 'done' : ''}`}
+                          className={`exercise-check ${row.completed ? 'done' : ''}`}
+                          style={{ marginBottom: 7 }}
                           aria-label={
                             row.completed ? 'Serie completada' : 'Marcar serie completada'
                           }
                           aria-pressed={row.completed}
                           onClick={() => handleToggleComplete(slot, variant.id, row.setNumber)}
                         >
-                          ✓
+                          {row.completed && (
+                            <span style={{ color: '#FFFDF9', display: 'grid' }}>
+                              <IconCheck size={15} />
+                            </span>
+                          )}
                         </button>
                       </div>
 
@@ -780,8 +988,8 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                           id={`set-note-${variant.id}-${row.setNumber}`}
                           type="text"
                           className="input"
-                          style={{ minHeight: 34, fontSize: 12, padding: '6px 10px' }}
-                          placeholder="Nota rápida (ej. técnica limpia, costó cerrar)"
+                          style={{ minHeight: 36, fontSize: 12, padding: '6px 12px' }}
+                          placeholder="Nota breve opcional"
                           value={row.note}
                           onChange={(e) =>
                             updateSetRow(variant.id, row.setNumber, { note: e.target.value })
@@ -798,15 +1006,15 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                   <button
                     id={`add-warmup-set-btn-${variant.id}`}
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="chip"
                     onClick={() => handleAddSet(variant.id, 'warmup')}
                   >
-                    + Aprox.
+                    + Aproximación
                   </button>
                   <button
                     id={`add-working-set-btn-${variant.id}`}
                     type="button"
-                    className="btn btn-secondary btn-sm"
+                    className="chip"
                     onClick={() => handleAddSet(variant.id, 'working')}
                   >
                     + Serie efectiva
@@ -816,7 +1024,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                 <div className="feedback-strip">
                   <div className="field">
                     <label className="field-label" htmlFor={`exercise-pump-${variant.id}`}>
-                      Bombeo / Estímulo
+                      Estímulo
                     </label>
                     <select
                       id={`exercise-pump-${variant.id}`}
@@ -829,14 +1037,14 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         })
                       }
                     >
-                      <option value={1}>Flojo</option>
+                      <option value={1}>Suave</option>
                       <option value={2}>Bueno</option>
                       <option value={3}>Muy bueno</option>
                     </select>
                   </div>
                   <div className="field">
                     <label className="field-label" htmlFor={`exercise-joint-${variant.id}`}>
-                      Confort articular
+                      Confort
                     </label>
                     <select
                       id={`exercise-joint-${variant.id}`}
@@ -849,8 +1057,8 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                         })
                       }
                     >
-                      <option value="green">Sin molestia</option>
-                      <option value="yellow">Ligera tensión</option>
+                      <option value="green">Cómodo</option>
+                      <option value="yellow">Tensión leve</option>
                       <option value="red">Molestia</option>
                     </select>
                   </div>
@@ -860,79 +1068,85 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                   type="text"
                   className="input"
                   style={{ minHeight: 38, fontSize: 13 }}
-                  placeholder="Feedback del ejercicio (opcional)"
+                  placeholder="Sensación en este ejercicio (opcional)"
                   value={fb.note ?? ''}
                   onChange={(e) =>
                     handleFeedbackChange(variant.id, slot.slotOrder, { note: e.target.value })
                   }
                 />
-              </article>
-            );
-          })}
+              </>
+            )}
+          </article>
+        );
+      })}
 
-          <div className="card">
-            <h2 className="card-title">Cierre y sensaciones del entreno</h2>
-            <div className="grid-2">
-              <div className="field">
-                <label className="field-label" htmlFor="session-rpe-input">
-                  Esfuerzo global RPE (1–10): <span className="tabular">{sessionRpe}</span>
-                </label>
-                <input
-                  id="session-rpe-input"
-                  type="range"
-                  min={1}
-                  max={10}
-                  step={1}
-                  value={sessionRpe}
-                  onChange={(e) => setSessionRpe(Number(e.target.value))}
-                />
-              </div>
-              <div className="field">
-                <label className="field-label" htmlFor="session-feeling-select">
-                  Sensación final
-                </label>
-                <select
-                  id="session-feeling-select"
-                  className="select"
-                  value={sessionFeeling}
-                  onChange={(e) => setSessionFeeling(e.target.value as SessionFeeling)}
-                >
-                  <option value="great">Genial</option>
-                  <option value="good">Cumplido / Bien</option>
-                  <option value="heavy">Pesado</option>
-                  <option value="discomfort">Con molestia</option>
-                </select>
-              </div>
-            </div>
-            <div className="field">
-              <label className="field-label" htmlFor="session-notes-input">
-                Notas del entrenamiento
-              </label>
-              <textarea
-                id="session-notes-input"
-                className="textarea"
-                placeholder="¿Cómo te sentiste hoy en general?"
-                value={sessionNotes}
-                onChange={(e) => setSessionNotes(e.target.value)}
-              />
-            </div>
-            <button
-              id="finish-workout-btn"
-              type="button"
-              className="btn btn-success btn-full"
-              onClick={handleFinishSession}
-            >
-              Guardar entrenamiento completo
-            </button>
+      {/* Cierre de sesión */}
+      <div className="card">
+        <h2 className="card-title">Cómo te sentiste hoy</h2>
+        <div className="grid-2">
+          <div className="field">
+            <label className="field-label" htmlFor="session-rpe-input">
+              Esfuerzo (1–10): <span className="tabular">{sessionRpe}</span>
+            </label>
+            <input
+              id="session-rpe-input"
+              type="range"
+              min={1}
+              max={10}
+              step={1}
+              value={sessionRpe}
+              onChange={(e) => setSessionRpe(Number(e.target.value))}
+            />
           </div>
-        </>
-      )}
+          <div className="field">
+            <label className="field-label" htmlFor="session-feeling-select">
+              Sensación
+            </label>
+            <select
+              id="session-feeling-select"
+              className="select"
+              value={sessionFeeling}
+              onChange={(e) => setSessionFeeling(e.target.value as SessionFeeling)}
+            >
+              <option value="great">Estupenda</option>
+              <option value="good">Tranquila y bien</option>
+              <option value="heavy">Pesada</option>
+              <option value="discomfort">Con molestia</option>
+            </select>
+          </div>
+        </div>
+        <div className="field">
+          <label className="field-label" htmlFor="session-notes-input">
+            Notas del día
+          </label>
+          <textarea
+            id="session-notes-input"
+            className="textarea"
+            placeholder="Un recuerdo breve de la sesión..."
+            value={sessionNotes}
+            onChange={(e) => setSessionNotes(e.target.value)}
+          />
+        </div>
+      </div>
 
       <RestTimerBar
         endsAtMs={restEndsAtMs}
         onAdd30={() => setRestEndsAtMs((curr) => (curr ? curr + 30_000 : Date.now() + 30_000))}
         onSkip={() => setRestEndsAtMs(null)}
       />
+
+      {/* Botón principal fijo encima de BottomNav */}
+      <div className="sticky-finish-bar">
+        <button
+          id="finish-workout-btn"
+          type="button"
+          className="btn btn-primary btn-full"
+          style={{ boxShadow: 'var(--shadow-card)' }}
+          onClick={handleFinishSession}
+        >
+          Terminar entrenamiento
+        </button>
+      </div>
     </section>
   );
 };

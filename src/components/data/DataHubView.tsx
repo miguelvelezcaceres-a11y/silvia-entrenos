@@ -16,6 +16,8 @@ import {
 import type { AppDatabaseState, SilviaHistoricalBackup } from '../../types/models';
 import { formatDateEs } from '../../utils/id';
 
+import { IconChevronLeft } from '../ui/Icons';
+
 interface DataHubViewProps {
   state: AppDatabaseState;
   onDeleteSessionRequest: (sessionId: string, label: string) => void;
@@ -27,6 +29,7 @@ interface DataHubViewProps {
   }>;
   onExportCompleted: () => Promise<void>;
   onRequestCloudSync: (callback: () => Promise<void>) => void;
+  onBack?: () => void;
 }
 
 export const DataHubView: React.FC<DataHubViewProps> = ({
@@ -35,6 +38,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
   onImportBackup,
   onExportCompleted,
   onRequestCloudSync,
+  onBack,
 }) => {
   const [statusBanner, setStatusBanner] = useState<{
     tone: 'success' | 'danger' | 'info';
@@ -150,14 +154,24 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
   };
 
   return (
-    <section aria-labelledby="data-heading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section aria-labelledby="data-heading" className="view-stack">
       <div className="page-header">
+        {onBack && (
+          <button
+            type="button"
+            className="btn-ghost"
+            style={{ alignSelf: 'flex-start', paddingLeft: 0, display: 'inline-flex', alignItems: 'center', gap: 4 }}
+            onClick={onBack}
+          >
+            <IconChevronLeft size={18} />
+            <span>Perfil</span>
+          </button>
+        )}
         <h1 id="data-heading" className="page-title">
           Histórico y Copias
         </h1>
         <p className="page-subtitle">
-          Tus datos viven offline en este móvil y puedes compartirlos en 1 toque con Google Drive
-          para el Agente Entrenador.
+          Tus datos viven offline en este móvil y puedes compartirlos en 1 toque con Google Drive.
         </p>
       </div>
 
@@ -226,7 +240,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
           </button>
         </div>
 
-        <label htmlFor="import-backup-file-input" className="btn btn-soft btn-full file-label-btn">
+        <label htmlFor="import-backup-file-input" className="btn btn-secondary btn-full file-label-btn">
           Importar / Fusionar copia JSON
         </label>
         <input
@@ -276,7 +290,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
         <button
           id="apply-transfer-code-btn"
           type="button"
-          className="btn btn-soft btn-sm"
+          className="btn btn-secondary btn-sm"
           disabled={!transferCodeInput.trim()}
           onClick={handleApplyTransferCode}
         >
@@ -353,7 +367,7 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
                     id={`delete-session-btn-${s.id}`}
                     type="button"
                     className="btn btn-ghost btn-sm"
-                    style={{ color: 'var(--accent-danger)' }}
+                    style={{ color: 'var(--accent)' }}
                     onClick={() =>
                       onDeleteSessionRequest(s.id, `${formatDateEs(s.date)} (${s.dayCode})`)
                     }

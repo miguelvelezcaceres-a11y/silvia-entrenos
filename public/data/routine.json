@@ -1,14 +1,14 @@
 {
   "schemaVersion": "1.0.0",
   "id": "rutina-conker-4d-v1",
-  "version": "2027-M01-v1.0",
-  "title": "Mesociclo 1 · Fuerza e Hipertrofia 4 Días (Conker)",
-  "subtitle": "Push / Pull / Pierna Anterior / Pierna Posterior con Doble Progresión y control de RIR",
+  "version": "2027-M01-v1.1",
+  "title": "Mesociclo 1 · Conquer FitClub Gijón (4 Días)",
+  "subtitle": "Push / Pull / Pierna Anterior / Pierna Posterior con Doble Progresión y RIR",
   "effectiveFrom": "2027-01-01",
-  "updatedAt": "2027-01-01T10:00:00Z",
+  "updatedAt": "2027-01-01T16:20:00Z",
   "authoredBy": "personal_trainer_agent",
   "progressionModel": "double_progression_rir",
-  "authorNoteEs": "Rutina refinada para tus 4–6 meses en Conker. Separamos Pierna Anterior (cuádriceps) y Pierna Posterior (glúteo e isquios) para llegar fresca a ambos días. Cada ejercicio tiene un rango cerrado de repeticiones: cuando logres el tope superior en todas tus series efectivas respetando el RIR objetivo, la app desbloqueará la siguiente subida de peso.",
+  "authorNoteEs": "Poco a poco. Rutina pensada para tus 4–6 meses en Conquer FitClub Gijón (Polígono de Roces · maquinaria Hammer Strength, Nautilus, Fitland, Matrix, Hoist y Gymleco). Separamos Pierna Anterior y Pierna Posterior para llegar descansada a ambos días y mantener un control tranquilo de pesos, repeticiones y ajustes de cada máquina.",
   "volumeTargets": [
     { "muscle": "cuadriceps", "labelEs": "Cuádriceps", "minSets": 10, "maxSets": 13 },
     { "muscle": "gluteo", "labelEs": "Glúteo", "minSets": 10, "maxSets": 14 },
@@ -81,7 +81,7 @@
           "primaryVariant": {
             "id": "prensa-inclinada-45",
             "nameEs": "Prensa de Piernas Inclinada 45°",
-            "equipment": "Prensa de discos (Matrix / Hoist)"
+            "equipment": "Prensa de discos (Hammer Strength / Matrix / Hoist)"
           },
           "swapVariants": [
             {
@@ -279,7 +279,7 @@
             {
               "id": "press-inclinado-convergente-maquina",
               "nameEs": "Press Inclinado Convergente en Máquina",
-              "equipment": "Máquina Matrix / Hoist / Gymleco"
+              "equipment": "Máquina Hammer Strength / Fitland / Matrix"
             },
             {
               "id": "press-inclinado-multipower-30",
@@ -722,8 +722,8 @@
           "slotOrder": "1D",
           "primaryVariant": {
             "id": "hip-thrust-maquina",
-            "nameEs": "Hip Thrust en Máquina (Glute Drive / Matrix)",
-            "equipment": "Máquina Hip Thrust / discos"
+            "nameEs": "Hip Thrust en Máquina (Nautilus Glute Drive)",
+            "equipment": "Máquina Glute Drive / discos"
           },
           "swapVariants": [
             {

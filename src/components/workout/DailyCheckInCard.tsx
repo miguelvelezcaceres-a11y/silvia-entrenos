@@ -73,8 +73,8 @@ export const DailyCheckInCard: React.FC<DailyCheckInCardProps> = ({
           <p className="card-subtitle">Check-in rápido (días de entreno o descanso)</p>
         </div>
         {(savedFlag || existingForDate) && (
-          <span id="daily-checkin-saved-badge" className="badge badge-success">
-            {savedFlag ? 'Guardado ahora' : 'Registrado'}
+          <span id="daily-checkin-saved-badge" className="badge badge-sage">
+            {savedFlag ? 'Guardado' : 'Hoy'}
           </span>
         )}
       </div>

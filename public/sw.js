@@ -1,6 +1,6 @@
-/* Service Worker para Silvia · Entreno Conker (Offline-First PWA) */
-const SHELL_CACHE = 'silvia-entrenos-shell-v1';
-const DATA_CACHE = 'silvia-entrenos-data-v1';
+/* Service Worker para Silvia · Entrenamiento (Offline-First PWA) */
+const SHELL_CACHE = 'silvia-entrenos-shell-v2';
+const DATA_CACHE = 'silvia-entrenos-data-v2';
 
 const PRECACHE_URLS = [
   './',
@@ -10,6 +10,9 @@ const PRECACHE_URLS = [
   './icons/icon-192.png',
   './icons/icon-512.png',
   './icons/icon-512-maskable.png',
+  './images/sunset-coast.jpg',
+  './images/workout-light.jpg',
+  './images/rest-coffee.jpg',
   './data/manifest.json',
   './data/routine.json',
   './data/questionnaire.json',
@@ -76,7 +79,6 @@ async function cacheFirstOrFetch(request, cacheName) {
     .catch(() => cached);
 
   if (cached) {
-    // Revalida en segundo plano para mantener el shell actualizado
     return cached;
   }
   return (await networkFetch) || (await caches.match('./index.html'));

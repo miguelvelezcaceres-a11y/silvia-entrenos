@@ -42,7 +42,7 @@ describe('App integration flows', () => {
     render(<App />);
 
     await waitFor(() => {
-      expect(screen.getByRole('heading', { name: 'Entrenamiento de Hoy' })).toBeInTheDocument();
+      expect(screen.getByRole('heading', { name: 'Hola, Silvia' })).toBeInTheDocument();
     });
 
     // Navegar al test inicial
@@ -56,7 +56,7 @@ describe('App integration flows', () => {
       expect(document.querySelector('#profile-adaptations-summary')).toBeInTheDocument();
     });
 
-    // Volver a Hoy, iniciar sesión y registrar peso con coma decimal
+    // Volver a Inicio, iniciar sesión y registrar peso con coma decimal
     await user.click(document.querySelector('#nav-tab-hoy')!);
     await user.click(document.querySelector('#start-workout-btn')!);
 
@@ -70,7 +70,7 @@ describe('App integration flows', () => {
       expect(document.querySelector('#workout-saved-banner')).toBeInTheDocument();
     });
 
-    // Ir a Gráficas y verificar punto en SVG y tabla resumen
+    // Ir a Progreso y verificar punto en SVG y tabla resumen
     await user.click(document.querySelector('#nav-tab-graficas')!);
     await waitFor(() => {
       expect(document.querySelector('svg[data-chart-id="live-progression-chart"]')).toBeInTheDocument();
@@ -83,5 +83,13 @@ describe('App integration flows', () => {
       expect(document.querySelector('#ai-insights-summary-card')).toBeInTheDocument();
       expect(document.querySelector('svg[data-chart-id="ai-chart-weekly-target-budget"]')).toBeInTheDocument();
     });
+
+    // Abrir Perfil y activar modo oscuro
+    await user.click(document.querySelector('#nav-tab-perfil')!);
+    await waitFor(() => {
+      expect(screen.getByRole('heading', { name: 'Silvia' })).toBeInTheDocument();
+    });
+    await user.click(document.querySelector('#toggle-dark-mode')!);
+    expect(document.documentElement.getAttribute('data-theme')).toBe('dark');
   });
 });

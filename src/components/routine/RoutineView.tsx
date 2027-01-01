@@ -6,6 +6,8 @@ import type {
   RoutineExerciseSlot,
   RoutineProgram,
 } from '../../types/models';
+import { IconSwap } from '../ui/Icons';
+import { ExerciseThumbIllustration } from '../ui/MinimalIllustrations';
 
 interface RoutineViewProps {
   routine: RoutineProgram;
@@ -49,15 +51,13 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
   };
 
   return (
-    <section aria-labelledby="routine-heading" style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <section className="view-stack" aria-labelledby="routine-heading">
       <div className="page-header">
+        <span className="micro-label">Conquer FitClub · Gijón</span>
         <h1 id="routine-heading" className="page-title">
-          Rutina 4 Días · Conker
+          Tu rutina
         </h1>
-        <p className="page-subtitle">
-          {routine.title} ({routine.version}). Elige tu día, cambia máquinas ocupadas en 1 toque y
-          guarda tus ajustes de asiento.
-        </p>
+        <p className="page-subtitle">Cuatro días equilibrados con calma y control.</p>
       </div>
 
       <div className="tabs-row" role="tablist" aria-label="Días de entrenamiento">
@@ -76,28 +76,30 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
         ))}
       </div>
 
-      <div className="card">
-        <div className="row-between">
-          <div>
-            <h2 className="card-title">{day.titleEs}</h2>
-            <p className="card-subtitle">{day.focusEs}</p>
-          </div>
-          <span className="badge badge-neutral">~{day.estimatedMinutes} min</span>
+      <div className="photo-banner">
+        <img
+          src="./images/workout-light.jpg"
+          alt="Espacio de entrenamiento en luz natural cálida"
+        />
+        <div className="photo-banner-scrim" />
+        <div className="photo-banner-text">
+          <span className="hero-eyebrow">~{day.estimatedMinutes} min · {day.exercises.length} ejercicios</span>
+          <h2 className="photo-banner-title">{day.shortTitleEs}</h2>
+          <p className="photo-banner-sub">{day.focusEs}</p>
         </div>
-        <button
-          id={`routine-start-day-btn-${day.dayCode}`}
-          type="button"
-          className="btn btn-primary btn-full"
-          onClick={() => onStartDay(day.dayCode)}
-        >
-          Empezar este día en Entrenar
-        </button>
       </div>
 
-      <div id="routine-warmup-panel" className="card card-muted">
-        <h3 className="card-title" style={{ fontSize: 14 }}>
-          Calentamiento sin fatiga
-        </h3>
+      <button
+        id={`routine-start-day-btn-${day.dayCode}`}
+        type="button"
+        className="btn btn-primary btn-full"
+        onClick={() => onStartDay(day.dayCode)}
+      >
+        Empezar {day.shortTitleEs}
+      </button>
+
+      <div id="routine-warmup-panel" className="card-flat">
+        <div className="micro-label">Calentamiento suave</div>
         <ul className="clean-list">
           {day.warmupStepsEs.map((step, i) => (
             <li key={i}>{step}</li>
@@ -126,59 +128,52 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
             data-exercise-slot={slot.slotOrder}
             data-active-exercise-id={activeVariant.id}
           >
-            <div className="row-between" style={{ alignItems: 'flex-start' }}>
-              <div style={{ flex: 1 }}>
-                <div className="row-gap" style={{ marginBottom: 4 }}>
-                  <span className="badge badge-primary tabular">{slot.slotOrder}</span>
-                  <span className="badge badge-neutral">{slot.primaryMuscle.replace('_', ' ')}</span>
+            <div className="exercise-card-head">
+              <ExerciseThumbIllustration muscle={slot.primaryMuscle} />
+              <div style={{ flex: 1, minWidth: 0 }}>
+                <div className="row-gap" style={{ marginBottom: 2 }}>
+                  <span className="micro-label">{slot.slotOrder}</span>
                   {activeVariant.id !== slot.primaryVariant.id && (
-                    <span className="badge badge-warning">Alternativa</span>
+                    <span className="badge">Alternativa</span>
                   )}
                 </div>
                 <h3 className="card-title">{activeVariant.nameEs}</h3>
                 <p className="card-subtitle">{activeVariant.equipment}</p>
               </div>
-
               <button
                 id={`swap-btn-${slot.slotOrder}`}
                 type="button"
-                className={`btn btn-sm ${peakHours ? 'btn-soft' : 'btn-secondary'}`}
+                className={peakHours ? 'chip selected' : 'chip'}
+                style={{ padding: '0 12px', gap: 4 }}
                 onClick={() => setOpenSwapSlot(isSwapOpen ? null : slot.slotOrder)}
               >
-                {isSwapOpen ? 'Cerrar' : 'Cambiar'}
+                <IconSwap size={14} />
+                <span>{isSwapOpen ? 'Cerrar' : 'Cambiar'}</span>
               </button>
             </div>
 
-            <div className="grid-4" style={{ fontSize: 12 }}>
+            <div className="grid-4">
               <div className="stat-tile">
-                <span className="stat-value" style={{ fontSize: 15 }}>
-                  {slot.workingSets.length}
-                </span>
-                <span className="stat-label">Series efec.</span>
+                <span className="stat-value">{slot.workingSets.length}</span>
+                <span className="stat-label">Series</span>
               </div>
               <div className="stat-tile">
-                <span className="stat-value" style={{ fontSize: 15 }}>
-                  {repRangeText}
-                </span>
+                <span className="stat-value">{repRangeText}</span>
                 <span className="stat-label">Reps</span>
               </div>
               <div className="stat-tile">
-                <span className="stat-value" style={{ fontSize: 15 }}>
-                  {slot.workingSets[0].targetRir}
-                </span>
-                <span className="stat-label">RIR obj.</span>
+                <span className="stat-value">{slot.workingSets[0].targetRir}</span>
+                <span className="stat-label">RIR</span>
               </div>
               <div className="stat-tile">
-                <span className="stat-value" style={{ fontSize: 15 }}>
-                  {slot.restSeconds}s
-                </span>
-                <span className="stat-label">Descanso</span>
+                <span className="stat-value">{slot.restSeconds}s</span>
+                <span className="stat-label">Pausa</span>
               </div>
             </div>
 
             {isSwapOpen && (
               <div className="swap-panel">
-                <span className="field-label">¿Máquina ocupada? Elige alternativa (1 toque):</span>
+                <span className="micro-label">Alternativas en Conquer FitClub Gijón</span>
                 <button
                   type="button"
                   className={`swap-option-btn ${activeVariant.id === slot.primaryVariant.id ? 'active' : ''}`}
@@ -188,10 +183,8 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                     setOpenSwapSlot(null);
                   }}
                 >
-                  <strong>{slot.primaryVariant.nameEs} (Titular)</strong>
-                  <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                    {slot.primaryVariant.equipment}
-                  </span>
+                  <strong style={{ fontSize: 13 }}>{slot.primaryVariant.nameEs} (Titular)</strong>
+                  <span className="card-subtitle">{slot.primaryVariant.equipment}</span>
                 </button>
                 {slot.swapVariants.map((sw) => (
                   <button
@@ -204,11 +197,8 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                       setOpenSwapSlot(null);
                     }}
                   >
-                    <strong>{sw.nameEs}</strong>
-                    <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>
-                      {sw.equipment}
-                      {sw.note ? ` · ${sw.note}` : ''}
-                    </span>
+                    <strong style={{ fontSize: 13 }}>{sw.nameEs}</strong>
+                    <span className="card-subtitle">{sw.equipment}</span>
                   </button>
                 ))}
               </div>
@@ -231,14 +221,14 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                   className="field-label"
                   htmlFor={`machine-setup-input-${activeVariant.id}`}
                 >
-                  Ajuste guardado (asiento / tope / pin)
+                  Ajuste guardado (marca / asiento / pin)
                 </label>
                 <input
                   id={`machine-setup-input-${activeVariant.id}`}
                   type="text"
                   className="input"
-                  style={{ minHeight: 40, fontSize: 13 }}
-                  placeholder="Ej: Asiento 3, rodillo 2, polea punto 4"
+                  style={{ minHeight: 42, fontSize: 13 }}
+                  placeholder="Ej: Nautilus asiento 3, rodillo 2"
                   value={noteVal}
                   onChange={(e) =>
                     setDraftNotes((prev) => ({ ...prev, [activeVariant.id]: e.target.value }))
@@ -249,7 +239,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                 id={`machine-setup-save-${activeVariant.id}`}
                 type="button"
                 className="btn btn-secondary btn-sm"
-                style={{ minHeight: 40 }}
+                style={{ height: 42 }}
                 onClick={() => handleSaveNote(activeVariant.id)}
               >
                 {savedNoticeId === activeVariant.id ? 'Guardado' : 'Guardar'}

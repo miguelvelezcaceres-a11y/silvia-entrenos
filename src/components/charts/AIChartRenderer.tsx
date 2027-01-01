@@ -17,11 +17,11 @@ interface AIChartRendererProps {
   onImportBundle: (bundle: AIInsightsBundle) => Promise<void>;
 }
 
-const COLOR_HEX: Record<string, string> = {
-  primary: 'hsl(14, 70%, 46%)',
-  secondary: 'hsl(212, 34%, 42%)',
-  success: 'hsl(154, 48%, 32%)',
-  warning: 'hsl(38, 86%, 40%)',
+const COLOR_VAR: Record<string, string> = {
+  primary: 'var(--accent)',
+  secondary: 'var(--rose)',
+  success: 'var(--sage)',
+  warning: 'var(--peach)',
 };
 
 export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
@@ -47,20 +47,20 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
       return;
     }
     await onImportBundle(res.data);
-    setImportSuccess(`Análisis "${res.data.periodLabel}" cargado y guardado en tu móvil.`);
+    setImportSuccess(`Análisis "${res.data.periodLabel}" guardado.`);
   };
 
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', gap: 16 }}>
+    <div className="view-stack">
       <div id="ai-insights-summary-card" className="card">
         <div className="row-between">
-          <span className="badge badge-primary">{bundle.periodLabel}</span>
-          <span style={{ fontSize: 11, color: 'var(--text-muted)' }}>
+          <span className="badge">{bundle.periodLabel}</span>
+          <span className="micro-label">
             {new Date(bundle.generatedAt).toLocaleDateString('es-ES')}
           </span>
         </div>
         <h2 className="card-title">{bundle.generatedBy}</h2>
-        <p style={{ fontSize: 14, color: 'var(--text-secondary)', lineHeight: 1.5 }}>
+        <p style={{ fontSize: 14, color: 'var(--text-muted)', lineHeight: 1.5 }}>
           {bundle.executiveSummary}
         </p>
 
@@ -76,10 +76,10 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
                       ? 'warning'
                       : 'info'
                 }`}
-                style={{ padding: '10px 12px', gap: 2 }}
+                style={{ padding: '12px 14px', gap: 2 }}
               >
                 <strong style={{ fontSize: 13 }}>{hl.title}</strong>
-                <span style={{ fontSize: 12 }}>{hl.detail}</span>
+                <span style={{ fontSize: 12, color: 'var(--text-muted)' }}>{hl.detail}</span>
               </div>
             ))}
           </div>
@@ -87,9 +87,9 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
 
         {bundle.actionItems.length > 0 && (
           <div>
-            <h3 className="section-heading" style={{ marginBottom: 6 }}>
-              Siguientes pasos sugeridos
-            </h3>
+            <div className="micro-label" style={{ marginBottom: 6 }}>
+              Siguientes pasos
+            </div>
             <ul className="clean-list">
               {bundle.actionItems.map((act, i) => (
                 <li key={i}>{act}</li>
@@ -115,17 +115,14 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
                 <span key={s.name} className="legend-item">
                   <span
                     className="legend-swatch"
-                    style={{ background: COLOR_HEX[s.colorToken] ?? COLOR_HEX.primary }}
+                    style={{ background: COLOR_VAR[s.colorToken] ?? 'var(--accent)' }}
                   />
                   <span>{s.name}</span>
                 </span>
               ))}
               {resolved.referenceBand && (
                 <span className="legend-item">
-                  <span
-                    className="legend-swatch"
-                    style={{ background: 'hsla(154, 48%, 32%, 0.25)' }}
-                  />
+                  <span className="legend-swatch" style={{ background: 'var(--sage)', opacity: 0.45 }} />
                   <span>{resolved.referenceBand.label}</span>
                 </span>
               )}
@@ -134,7 +131,7 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
             <p
               data-ai-commentary-id={spec.id}
               className="card-muted"
-              style={{ fontSize: 13, color: 'var(--text-secondary)', lineHeight: 1.48 }}
+              style={{ fontSize: 13, color: 'var(--text)', lineHeight: 1.48 }}
             >
               {resolved.coachCommentary}
             </p>
@@ -142,16 +139,13 @@ export const AIChartRenderer: React.FC<AIChartRendererProps> = ({
         );
       })}
 
-      <div className="card card-muted">
-        <h3 className="card-title" style={{ fontSize: 14 }}>
-          Cargar nuevo análisis IA / Entrenador (JSON)
-        </h3>
+      <div className="card-flat">
+        <h3 className="card-title">Cargar nuevo análisis (JSON)</h3>
         <p className="card-subtitle">
-          Cuando el Agente Entrenador genere un nuevo archivo de gráficas en otra conversación,
-          puedes importarlo aquí al instante.
+          Importa aquí el archivo de gráficas creado por el Agente Entrenador.
         </p>
         <label htmlFor="import-ai-insights-input" className="btn btn-secondary btn-sm file-label-btn">
-          Importar paquete de gráficas (.json)
+          Importar paquete JSON
         </label>
         <input
           id="import-ai-insights-input"

@@ -37,7 +37,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <h2 id="confirm-dialog-title" className="card-title">
             {title}
           </h2>
-          <p className="card-subtitle" style={{ marginTop: 6 }}>
+          <p className="card-subtitle" style={{ marginTop: 8 }}>
             {message}
           </p>
         </div>
@@ -45,7 +45,7 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <button
             id="confirm-dialog-cancel-btn"
             type="button"
-            className="btn btn-secondary btn-sm"
+            className="btn btn-ghost"
             onClick={onCancel}
           >
             {cancelLabel}
@@ -53,7 +53,12 @@ export const ConfirmDialog: React.FC<ConfirmDialogProps> = ({
           <button
             id="confirm-dialog-accept-btn"
             type="button"
-            className={`btn btn-sm ${tone === 'danger' ? 'btn-danger' : 'btn-primary'}`}
+            className="btn btn-primary btn-sm"
+            style={
+              tone === 'danger'
+                ? { background: 'var(--accent)', color: 'var(--text-on-dark)' }
+                : undefined
+            }
             onClick={onConfirm}
           >
             {confirmLabel}

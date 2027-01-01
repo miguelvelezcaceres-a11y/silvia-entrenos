@@ -1,11 +1,11 @@
 {
   "schemaVersion": "1.0.0",
   "id": "onboarding-silvia-v1",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "titleEs": "Test Inicial de Silvia",
-  "subtitleEs": "Respóndelo en unos 4 minutos para personalizar tu rutina de 4 días en Conker y la experiencia dentro de la app.",
+  "subtitleEs": "Respóndelo con calma en unos 4 minutos para adaptar tu rutina de 4 días en Conquer FitClub Gijón.",
   "estimatedMinutes": 4,
-  "updatedAt": "2027-01-01T10:00:00Z",
+  "updatedAt": "2027-01-01T16:20:00Z",
   "blocks": [
     {
       "id": "B1",
@@ -14,12 +14,13 @@
       "questions": [
         {
           "id": "Q01",
-          "promptEs": "¿En qué sede de Conker / Conquer entrenas habitualmente y en qué franja horaria?",
+          "promptEs": "¿En qué sede de Conquer FitClub entrenas habitualmente y en qué franja horaria?",
+          "helperEs": "Gijón (Polígono de Roces) abre los 365 días: L–V 6:00–00:00, Sáb 8:00–23:00 y Dom 10:00–20:00.",
           "type": "branch_and_slot",
           "required": true,
           "options": [
-            { "value": "Oviedo", "labelEs": "Oviedo" },
-            { "value": "Gijón", "labelEs": "Gijón" },
+            { "value": "Gijón (Roces)", "labelEs": "Gijón (Polígono de Roces)" },
+            { "value": "Oviedo", "labelEs": "Oviedo (Espíritu Santo)" },
             { "value": "León", "labelEs": "León" },
             { "value": "Otra sede", "labelEs": "Otra sede" }
           ],
@@ -178,7 +179,7 @@
       "questions": [
         {
           "id": "Q10",
-          "promptEs": "¿Qué tipo de material disfrutas más y te da más seguridad en Conker?",
+          "promptEs": "¿Qué tipo de material disfrutas más en Conquer FitClub?",
           "type": "multi_select",
           "required": false,
           "options": [
@@ -192,7 +193,7 @@
         },
         {
           "id": "Q11",
-          "promptEs": "Marca si algún ejercicio te encanta (👍) o prefieres evitarlo (👎):",
+          "promptEs": "Marca si algún ejercicio te gusta especialmente o prefieres evitarlo:",
           "type": "exercise_prefs",
           "required": false,
           "exercises": [

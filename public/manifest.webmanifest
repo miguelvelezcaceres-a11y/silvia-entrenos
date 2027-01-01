@@ -1,14 +1,14 @@
 {
-  "name": "Silvia · Entreno Conker",
-  "short_name": "Silvia Entreno",
-  "description": "Rutina personalizada de 4 días en Conker, registro de cargas, RIR, feedback diario y gráficas de progresión.",
+  "name": "Silvia · Entrenamiento",
+  "short_name": "Silvia",
+  "description": "Rutina personalizada de 4 días en Conquer FitClub Gijón, registro de cargas, RIR, bienestar diario y progreso.",
   "lang": "es",
   "start_url": "./",
   "scope": "./",
   "display": "standalone",
   "orientation": "portrait-primary",
-  "theme_color": "#C84B24",
-  "background_color": "#FAF8F4",
+  "theme_color": "#5C3A2E",
+  "background_color": "#FAF3EB",
   "categories": ["health", "fitness", "sports"],
   "icons": [
     {

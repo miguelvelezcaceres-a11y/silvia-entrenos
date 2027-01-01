@@ -1,10 +1,11 @@
-# Proyecto Silvia — Entrenamiento Personalizado Conker (`silvia-entrenos`)
+# Proyecto Silvia — Entrenamiento Personalizado Conquer FitClub Gijón (`silvia-entrenos`)
 
 Contexto permanente para **todas las conversaciones futuras** de este proyecto.
 
 ## 1. Resumen del Proyecto
-- **Atleta:** Silvia (~4–6 meses entrenando en Conker / Conquer FitClub, rutina de 4 días: `LEGS_A` Pierna Anterior/Cuádriceps, `PUSH` Empuje, `PULL` Tirón, `LEGS_B` Pierna Posterior/Glúteo-Isquios).
-- **Aplicación:** PWA móvil instalable 100% en español (`es-ES`), offline-first (`IndexedDB` + `localStorage` mirror + `Service Worker`), construida con **Vite 6 + React 19 + TypeScript 5 + Vanilla CSS** (SIN TailwindCSS) y desplegada en **GitHub Pages** con `base: './'` y Hash Routing (`#/...`).
+- **Atleta:** Silvia (~4–6 meses entrenando en **Conquer FitClub Gijón** — C/ Antonio Gaudí y Cornet, 23, Polígono de Roces · #5 España Fit Generation 2026 · 700+ m² · 365 días `L–V 6:00–00:00 / S 8:00–23:00 / D 10:00–20:00` · maquinaria Hammer Strength, Nautilus *Glute Drive*, Fitland, Matrix, Hoist y Gymleco). Rutina de 4 días: `LEGS_A` Pierna Anterior/Cuádriceps, `PUSH` Empuje, `PULL` Tirón, `LEGS_B` Pierna Posterior/Glúteo-Isquios.
+- **Aplicación:** PWA móvil instalable 100% en español (`es-ES`), offline-first (`IndexedDB` + `localStorage` mirror + `Service Worker v2`), construida con **Vite 6 + React 19 + TypeScript 5 + Vanilla CSS** (SIN TailwindCSS) y desplegada en **GitHub Pages** con `base: './'` y Hash Routing (`#/...`).
+- **Sistema visual («Atardecer en la costa»):** Paleta exacta crema/cacao/granate/melocotón/salvia/dorado (`--bg: #FAF3EB`, `--surface: #FFFDF9`, `--sand: #E8DCCB`, `--primary: #5C3A2E`, `--accent: #7A2E3A`, `--rose: #C99A9C`, `--peach: #E8A87C`, `--gold: #C6A15B`, `--sage: #7A8B6F`, `--sea: #4E7E7A` ≤5%) con modo oscuro cacao (`#241A16` / `#32241E`), tipografías `Fraunces` + `Manrope`, navegación inferior de 4 destinos (`Inicio`, `Rutina`, `Progreso`, `Perfil` con punto dorado de `4px`).
 - **Idioma:** Toda la interfaz, copy, coaching y documentación en español (`es-ES`).
 - **Privacidad (repo público):** No incluir apellidos, correos, tokens, contraseñas, URLs privadas de Apps Script ni notas médicas sensibles en el repositorio Git ni en `public/data/`. Referirse siempre solo a `Silvia`.
 

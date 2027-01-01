@@ -1,16 +1,18 @@
-# 01 — Perfil de Silvia y Cuestionario Inicial (Conker)
+# 01 — Perfil de Silvia y Cuestionario Inicial (Conquer FitClub Gijón)
 
-## Resumen del Perfil Base (v1.0 — Pre-Consulta)
+## Resumen del Perfil Base (v1.1 — Pre-Consulta)
 
 - **Atleta:** Silvia
-- **Gimnasio:** Conker / Conquer FitClub (instalación comercial moderna de fuerza con máquinas guiadas, placas, poleas dobles, mancuernas y multipower).
+- **Gimnasio:** **Conquer FitClub Gijón** — Calle Antonio Gaudí y Cornet, 23 (Polígono de Roces / Porceyo, Gijón, Asturias), con aparcamiento gratuito. Rankeado **#5 mejor gimnasio de España** (Fit Generation 2026), con **700+ m²** de sala de musculación, zona de powerlifting de competición (*CONQUER Powerclub*), boxeo, sala de posing y comedor/descanso.
+- **Horarios (365 días/año):** L–V `6:00–00:00` · Sábados `8:00–23:00` · Domingos/Festivos `10:00–20:00` (`22:00` según festivo). Amplio horario que permite evitar horas punta.
+- **Marcas verificadas de maquinaria:** **Hammer Strength®**, **Nautilus®** (incluido *Glute Drive*), **Fitland®**, **Matrix®**, **Hoist®** y **Gymleco®**, además de peso libre y racks completos. (Al convivir distintas marcas para un mismo movimiento, conviene anotar marca, asiento y pin en cada variante de la app).
 - **Experiencia actual:** 4–6 meses entrenando de forma constante (*novata avanzada / transición a intermedia*).
 - **Frecuencia y división previa:** 4 días por semana (Push / Pull / Pierna Anterior foco cuádriceps / Pierna Posterior foco glúteo e isquios).
 - **Objetivo del mesociclo 1:** Pasar de un registro intuitivo a un control preciso de repeticiones, pesos, RIR (Repeticiones en Recámara), descansos y feedback diario para asegurar progresión real y evitar estancamientos o molestias articulares.
 
 ## Estado de Respuestas del Test Inicial
 
-Las respuestas de Silvia se registran directamente dentro de la PWA (pestaña **Test**) y quedan almacenadas en su histórico local y exportables a la pestaña `Perfil_Cuestionario` de la Hoja Maestra en Google Drive. Esta ficha se actualizará por el **Agente Entrenador Personal** cuando Silvia complete su primera consulta.
+Las respuestas de Silvia se registran directamente dentro de la PWA (**Perfil → Test inicial y preferencias**) y quedan almacenadas en su histórico local y exportables a la pestaña `Perfil_Cuestionario` de la Hoja Maestra en Google Drive. Esta ficha se actualizará por el **Agente Entrenador Personal** cuando Silvia complete su primera consulta.
 
 ## Las 14 Preguntas del Test Inicial (7 Bloques)
 

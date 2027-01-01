@@ -8,6 +8,7 @@ interface AppShellProps {
   onNavigate: (route: AppRoute) => void;
   isOnline: boolean;
   unsyncedSessionsCount: number;
+  hasStickyAction?: boolean;
   children: React.ReactNode;
 }
 
@@ -16,6 +17,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   onNavigate,
   isOnline,
   unsyncedSessionsCount,
+  hasStickyAction = false,
   children,
 }) => {
   return (
@@ -23,12 +25,12 @@ export const AppShell: React.FC<AppShellProps> = ({
       <header className="app-header">
         <div className="app-header-inner">
           <div className="brand-mark">
-            <div className="brand-badge" aria-hidden="true">
+            <div className="brand-monogram" aria-hidden="true">
               S
             </div>
             <div>
-              <div className="brand-title">Silvia · Entreno</div>
-              <div className="brand-subtitle">Conker · Rutina 4 días</div>
+              <div className="brand-name">Silvia</div>
+              <div className="brand-place">Conquer FitClub · Gijón</div>
             </div>
           </div>
           <SyncStatusPill
@@ -38,7 +40,7 @@ export const AppShell: React.FC<AppShellProps> = ({
           />
         </div>
       </header>
-      <main className="app-main">
+      <main className={`app-main ${hasStickyAction ? 'has-sticky-action' : ''}`}>
         <InstallBanner />
         {children}
       </main>

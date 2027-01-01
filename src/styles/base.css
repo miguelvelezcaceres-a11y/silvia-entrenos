@@ -7,17 +7,19 @@
 html {
   font-size: 16px;
   -webkit-text-size-adjust: 100%;
-  background-color: var(--bg-canvas);
+  background-color: var(--bg);
 }
 
 body {
   margin: 0;
   font-family: var(--font-sans);
-  color: var(--text-primary);
-  background-color: var(--bg-canvas);
-  line-height: 1.48;
+  font-weight: 400;
+  color: var(--text);
+  background-color: var(--bg);
+  line-height: 1.5;
   -webkit-font-smoothing: antialiased;
   overflow-x: hidden;
+  transition: background-color var(--dur-ui) var(--ease-calm), color var(--dur-ui) var(--ease-calm);
 }
 
 h1,
@@ -28,11 +30,19 @@ p {
   margin: 0;
 }
 
+h1,
+h2,
+h3 {
+  font-family: var(--font-display);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+}
+
 button,
 input,
 select,
 textarea {
-  font: inherit;
+  font-family: var(--font-sans);
   color: inherit;
 }
 
@@ -41,7 +51,7 @@ button {
 }
 
 input[type='range'] {
-  accent-color: var(--accent-primary);
+  accent-color: var(--accent);
 }
 
 button:focus-visible,
@@ -49,12 +59,12 @@ input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
 a:focus-visible {
-  outline: 2px solid var(--accent-primary);
-  outline-offset: 2px;
+  outline: none;
+  box-shadow: var(--focus-halo);
 }
 
 .tabular {
-  font-family: var(--font-mono);
+  font-family: var(--font-sans);
   font-variant-numeric: tabular-nums;
 }
 

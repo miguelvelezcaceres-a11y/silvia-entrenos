@@ -3,9 +3,9 @@
   "id": "insights-m01-base",
   "version": "1.0.0",
   "generatedAt": "2027-01-01T10:00:00Z",
-  "generatedBy": "Agente Entrenador — Análisis Base Mesociclo 1 (Conker)",
-  "periodLabel": "Mesociclo 1 · Calibración y Arranque (v1.0)",
-  "executiveSummary": "Esta vista combina el análisis de tu rutina de 4 días con gráficas dinámicas que se alimentan directamente de tus entrenos. Durante las primeras 2 semanas nuestro objetivo es fijar tus pesos de referencia a RIR 2 con técnica limpia, registrar los asientos de tus máquinas favoritas en Conker y detectar cómo responde tu energía entre días de pierna.",
+  "generatedBy": "Agente Entrenador — Análisis Base Mesociclo 1 (Conquer FitClub Gijón)",
+  "periodLabel": "Mesociclo 1 · Calibración y Arranque (v1.1)",
+  "executiveSummary": "Esta vista combina el análisis de tu rutina de 4 días con gráficas dinámicas que se alimentan directamente de tus entrenos. Durante las primeras 2 semanas nuestro objetivo es fijar tus pesos de referencia a RIR 2 con técnica limpia, registrar los asientos de tus máquinas favoritas en Conquer FitClub Gijón y detectar cómo responde tu energía entre días de pierna.",
   "highlights": [
     {
       "id": "hl-split",
@@ -78,8 +78,8 @@
     }
   ],
   "actionItems": [
-    "Completa el Test Inicial en la pestaña 'Test' para activar tus adaptaciones automáticas (hora punta, seguridad articular y guía de RIR).",
-    "En cada máquina de Conker guarda tu ajuste de asiento y rodillo en 'Rutina' para repetir exactamente la misma biomecánica cada semana.",
-    "Al final de la semana o mes, usa 'Compartir copia' en 'Datos' y súbela a Google Drive ('Sincronizaciones PWA') para que el Agente Entrenador genere tus próximas gráficas y ajustes."
+    "Completa el Test Inicial desde 'Perfil → Test inicial' para activar tus adaptaciones automáticas (hora punta, seguridad articular y guía de RIR).",
+    "En cada máquina de Conquer FitClub Gijón guarda tu ajuste de asiento y rodillo en 'Rutina' para repetir exactamente la misma biomecánica cada semana.",
+    "Al final de la semana o mes, usa 'Compartir copia' en 'Perfil → Histórico y copias Drive' y súbela a Google Drive ('Sincronizaciones PWA') para que el Agente Entrenador genere tus próximas gráficas y ajustes."
   ]
 }

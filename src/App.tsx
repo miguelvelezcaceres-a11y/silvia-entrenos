@@ -4,6 +4,7 @@ import { DataHubView } from './components/data/DataHubView';
 import { AppShell } from './components/layout/AppShell';
 import type { AppRoute } from './components/layout/BottomNav';
 import { ConfirmDialog } from './components/layout/ConfirmDialog';
+import { ProfileView } from './components/profile/ProfileView';
 import { QuestionnaireView } from './components/questionnaire/QuestionnaireView';
 import { RoutineView } from './components/routine/RoutineView';
 import { ActiveWorkoutView } from './components/workout/ActiveWorkoutView';
@@ -34,7 +35,20 @@ import type {
 } from './types/models';
 import { generateId } from './utils/id';
 
-const VALID_ROUTES: AppRoute[] = ['hoy', 'rutina', 'graficas', 'cuestionario', 'datos'];
+const VALID_ROUTES: AppRoute[] = ['hoy', 'rutina', 'graficas', 'perfil', 'cuestionario', 'datos'];
+const THEME_STORAGE_KEY = 'silvia-theme';
+const REMINDERS_STORAGE_KEY = 'silvia-reminders';
+
+function readStoredBool(key: string, fallback: boolean): boolean {
+  try {
+    const val = window.localStorage.getItem(key);
+    if (val === '1' || val === 'dark') return true;
+    if (val === '0' || val === 'light') return false;
+  } catch {
+    // Ignore storage errors
+  }
+  return fallback;
+}
 
 function parseHashRoute(): AppRoute {
   const hash = window.location.hash.replace(/^#\/?/, '').split('?')[0];
@@ -61,6 +75,32 @@ export const App: React.FC = () => {
   );
   const [pendingStartDay, setPendingStartDay] = useState<DayCode | null>(null);
   const [pendingConfirm, setPendingConfirm] = useState<PendingConfirm | null>(null);
+  const [isSessionActive, setIsSessionActive] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => readStoredBool(THEME_STORAGE_KEY, false));
+  const [remindersEnabled, setRemindersEnabled] = useState<boolean>(() =>
+    readStoredBool(REMINDERS_STORAGE_KEY, true)
+  );
+
+  useEffect(() => {
+    document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
+    try {
+      window.localStorage.setItem(THEME_STORAGE_KEY, darkMode ? 'dark' : 'light');
+    } catch {
+      // Ignore
+    }
+    const metaTheme = document.querySelector('meta[name="theme-color"]');
+    if (metaTheme) {
+      metaTheme.setAttribute('content', darkMode ? '#241A16' : '#FAF3EB');
+    }
+  }, [darkMode]);
+
+  useEffect(() => {
+    try {
+      window.localStorage.setItem(REMINDERS_STORAGE_KEY, remindersEnabled ? '1' : '0');
+    } catch {
+      // Ignore
+    }
+  }, [remindersEnabled]);
 
   const navigate = useCallback((next: AppRoute) => {
     window.location.hash = `#/${next}`;
@@ -377,10 +417,10 @@ export const App: React.FC = () => {
   if (!state) {
     return (
       <main className="app-main" style={{ paddingTop: 64, textAlign: 'center' }}>
-        <div className="brand-badge" style={{ margin: '0 auto 12px' }}>
+        <div className="brand-monogram" style={{ margin: '0 auto 12px' }}>
           S
         </div>
-        <p style={{ fontWeight: 600, color: 'var(--text-secondary)' }}>
+        <p style={{ fontWeight: 500, color: 'var(--text-muted)' }}>
           Cargando tu espacio de entrenamiento...
         </p>
       </main>
@@ -393,12 +433,19 @@ export const App: React.FC = () => {
       ).length
     : state.workoutSessions.length;
 
+  const q01Val = state.questionnaireSubmissions[0]?.answers.find((a) => a.questionId === 'Q01')?.value;
+  const gymBranch =
+    q01Val && typeof q01Val === 'object' && 'branch' in q01Val && typeof q01Val.branch === 'string'
+      ? `Conquer FitClub · ${q01Val.branch}`
+      : 'Conquer FitClub · Gijón';
+
   return (
     <AppShell
       activeRoute={route}
       onNavigate={navigate}
       isOnline={isOnline}
       unsyncedSessionsCount={unsyncedSessionsCount}
+      hasStickyAction={route === 'hoy' && isSessionActive}
     >
       {route === 'hoy' && (
         <ActiveWorkoutView
@@ -414,6 +461,7 @@ export const App: React.FC = () => {
           onSelectSlotVariant={handleSelectSlotVariant}
           onSaveDailyCheckIn={handleSaveDailyCheckIn}
           onSaveSession={handleSaveSession}
+          onSessionActiveChange={setIsSessionActive}
         />
       )}
 
@@ -440,6 +488,21 @@ export const App: React.FC = () => {
           aiInsights={state.aiInsights}
           customAiInsights={state.customAiInsights}
           onImportAiInsights={handleImportAiInsights}
+          onStartWorkout={() => navigate('hoy')}
+        />
+      )}
+
+      {route === 'perfil' && (
+        <ProfileView
+          darkMode={darkMode}
+          remindersEnabled={remindersEnabled}
+          sessionsCount={state.workoutSessions.length}
+          hasTestCompleted={state.questionnaireSubmissions.length > 0}
+          gymBranch={gymBranch}
+          onToggleDarkMode={() => setDarkMode((curr) => !curr)}
+          onToggleReminders={() => setRemindersEnabled((curr) => !curr)}
+          onOpenTest={() => navigate('cuestionario')}
+          onOpenData={() => navigate('datos')}
         />
       )}
 
@@ -449,6 +512,7 @@ export const App: React.FC = () => {
           latestSubmission={state.questionnaireSubmissions[0] ?? null}
           profile={state.athleteProfile}
           onSubmit={handleSubmitQuestionnaire}
+          onBack={() => navigate('perfil')}
         />
       )}
 
@@ -459,6 +523,7 @@ export const App: React.FC = () => {
           onImportBackup={handleImportBackup}
           onExportCompleted={handleExportCompleted}
           onRequestCloudSync={handleRequestCloudSync}
+          onBack={() => navigate('perfil')}
         />
       )}
 

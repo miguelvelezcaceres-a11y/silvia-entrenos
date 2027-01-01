@@ -6,31 +6,140 @@ import type {
   WeeklyMuscleVolumeItem,
 } from '../../domain/analyticsEngine';
 import { formatNumberEs } from '../../domain/decimalParser';
+import { SunWavesEmptyIllustration } from '../ui/MinimalIllustrations';
 
 const COLOR_MAP: Record<string, string> = {
-  primary: 'hsl(14, 70%, 46%)',
-  secondary: 'hsl(212, 34%, 42%)',
-  success: 'hsl(154, 48%, 32%)',
-  warning: 'hsl(38, 86%, 40%)',
+  primary: '#7A2E3A',
+  secondary: '#C99A9C',
+  success: '#7A8B6F',
+  warning: '#E8A87C',
+  sea: '#4E7E7A',
+};
+
+/**
+ * Gráfica semanal de barras: barras en --rose, semana actual en --accent,
+ * esquinas superiores redondeadas 6px, sin rejilla dura, solo línea base --sand.
+ */
+export const WeeklyConsistencyBarSvg: React.FC<{
+  weeks: Array<{ label: string; count: number; isCurrent: boolean }>;
+}> = ({ weeks }) => {
+  const width = 320;
+  const height = 160;
+  const pad = { top: 18, right: 10, bottom: 28, left: 10 };
+  const innerW = width - pad.left - pad.right;
+  const innerH = height - pad.top - pad.bottom;
+  const maxVal = Math.max(4, ...weeks.map((w) => w.count));
+  const step = innerW / Math.max(1, weeks.length);
+  const barW = Math.min(30, step * 0.56);
+
+  return (
+    <div className="chart-wrap">
+      <svg
+        data-chart-id="weekly-consistency-bars"
+        viewBox={`0 0 ${width} ${height}`}
+        className="chart-svg"
+        role="img"
+        aria-label="Sesiones por semana"
+      >
+        {/* Única línea base --sand, sin rejilla dura */}
+        <line
+          x1={pad.left}
+          x2={width - pad.right}
+          y1={pad.top + innerH}
+          y2={pad.top + innerH}
+          stroke="var(--sand)"
+          strokeWidth="1.5"
+        />
+
+        {weeks.map((w, i) => {
+          const cx = pad.left + i * step + step / 2;
+          const x = cx - barW / 2;
+          const h = w.count > 0 ? Math.max(10, (w.count / maxVal) * innerH) : 4;
+          const y = pad.top + innerH - h;
+          const fill = w.isCurrent
+            ? 'var(--accent)'
+            : w.count > 0
+              ? 'var(--rose)'
+              : 'var(--sand)';
+
+          return (
+            <g key={`${w.label}-${i}`}>
+              <path
+                className="bar-anim"
+                d={
+                  h >= 6
+                    ? `M ${x} ${pad.top + innerH} L ${x} ${y + 6} Q ${x} ${y} ${x + 6} ${y} L ${x + barW - 6} ${y} Q ${x + barW} ${y} ${x + barW} ${y + 6} L ${x + barW} ${pad.top + innerH} Z`
+                    : `M ${x} ${pad.top + innerH} L ${x} ${y} L ${x + barW} ${y} L ${x + barW} ${pad.top + innerH} Z`
+                }
+                fill={fill}
+              >
+                <title>{`${w.label}: ${w.count} sesiones`}</title>
+              </path>
+              {w.count > 0 && (
+                <text
+                  x={cx}
+                  y={y - 6}
+                  textAnchor="middle"
+                  fontSize="11"
+                  fontWeight="600"
+                  fill={w.isCurrent ? 'var(--accent)' : 'var(--text-muted)'}
+                  fontFamily="Manrope, sans-serif"
+                >
+                  {w.count}
+                </text>
+              )}
+              <text
+                x={cx}
+                y={height - 8}
+                textAnchor="middle"
+                fontSize="11"
+                fontWeight={w.isCurrent ? '700' : '500'}
+                fill={w.isCurrent ? 'var(--accent)' : 'var(--text-muted)'}
+                fontFamily="Manrope, sans-serif"
+              >
+                {w.label}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
+  );
 };
 
 interface ProgressionLineSvgProps {
   points: ExerciseProgressionPoint[];
   metric: 'top_weight' | 'e1rm' | 'volume';
+  onStartWorkout?: () => void;
 }
 
-export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, metric }) => {
+export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({
+  points,
+  metric,
+  onStartWorkout,
+}) => {
   if (points.length === 0) {
     return (
       <div className="chart-empty">
-        Aún no hay series efectivas registradas para este ejercicio en este rango.
+        <SunWavesEmptyIllustration />
+        <p style={{ fontFamily: 'var(--font-display)', fontSize: 17, color: 'var(--text)' }}>
+          Tu curva empieza aquí
+        </p>
+        <p className="card-subtitle">
+          Cuando registres tus primeras series efectivas aparecerá tu evolución, poco a poco.
+        </p>
+        {onStartWorkout && (
+          <button type="button" className="btn btn-secondary btn-sm" onClick={onStartWorkout}>
+            Ir a mi entreno
+          </button>
+        )}
       </div>
     );
   }
 
-  const width = 360;
-  const height = 210;
-  const pad = { top: 22, right: 18, bottom: 34, left: 44 };
+  const width = 320;
+  const height = 190;
+  const pad = { top: 20, right: 14, bottom: 30, left: 38 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
 
@@ -40,7 +149,7 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
   const values = points.map(getVal);
   const rawMin = Math.min(...values);
   const rawMax = Math.max(...values);
-  const minVal = Math.max(0, Math.floor((rawMin === rawMax ? rawMin * 0.85 : rawMin * 0.92)));
+  const minVal = Math.max(0, Math.floor(rawMin === rawMax ? rawMin * 0.85 : rawMin * 0.92));
   const maxVal = rawMax === rawMin ? rawMax + 5 : Math.ceil(rawMax * 1.08);
   const span = Math.max(1, maxVal - minVal);
 
@@ -56,9 +165,6 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
       ? `${linePath} L ${xAt(points.length - 1).toFixed(1)} ${(pad.top + innerH).toFixed(1)} L ${xAt(0).toFixed(1)} ${(pad.top + innerH).toFixed(1)} Z`
       : '';
 
-  const ticks = [minVal, Math.round(minVal + span / 2), maxVal];
-  const strokeColor = COLOR_MAP.primary;
-
   return (
     <div className="chart-wrap">
       <svg
@@ -68,66 +174,68 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
         role="img"
         aria-label="Gráfica de progresión del ejercicio"
       >
-        {ticks.map((t, i) => {
-          const y = yAt(t);
-          return (
-            <g key={i}>
-              <line
-                x1={pad.left}
-                x2={width - pad.right}
-                y1={y}
-                y2={y}
-                stroke="hsl(35, 16%, 88%)"
-                strokeWidth="1"
-              />
-              <text
-                x={pad.left - 8}
-                y={y + 4}
-                textAnchor="end"
-                fontSize="10"
-                fill="hsl(218, 10%, 46%)"
-                fontFamily="JetBrains Mono, monospace"
-              >
-                {formatNumberEs(t, 0)}
-              </text>
-            </g>
-          );
-        })}
+        {/* Solo línea base suave --sand */}
+        <line
+          x1={pad.left}
+          x2={width - pad.right}
+          y1={pad.top + innerH}
+          y2={pad.top + innerH}
+          stroke="var(--sand)"
+          strokeWidth="1.5"
+        />
+        <text
+          x={pad.left - 8}
+          y={yAt(maxVal) + 4}
+          textAnchor="end"
+          fontSize="10"
+          fill="var(--text-muted)"
+          fontFamily="Manrope, sans-serif"
+        >
+          {formatNumberEs(maxVal, 0)}
+        </text>
+        <text
+          x={pad.left - 8}
+          y={pad.top + innerH + 3}
+          textAnchor="end"
+          fontSize="10"
+          fill="var(--text-muted)"
+          fontFamily="Manrope, sans-serif"
+        >
+          {formatNumberEs(minVal, 0)}
+        </text>
 
         {metric === 'volume' ? (
           points.map((p, i) => {
             const val = getVal(p);
-            const barW = Math.min(34, Math.max(12, innerW / Math.max(1, points.length) - 8));
+            const barW = Math.min(28, Math.max(12, innerW / Math.max(1, points.length) - 8));
             const x = xAt(i) - barW / 2;
             const y = yAt(val);
             const h = Math.max(2, pad.top + innerH - y);
+            const r = Math.min(6, h / 2, barW / 2);
+            const base = pad.top + innerH;
+            const topY = base - h;
+            const isLast = i === points.length - 1;
             return (
-              <rect
+              <path
                 key={p.date}
                 data-point-date={p.date}
-                x={x}
-                y={y}
-                width={barW}
-                height={h}
-                rx="4"
-                fill={p.jointComfort === 'red' ? 'hsl(4, 70%, 46%)' : strokeColor}
-                opacity="0.9"
+                className="bar-anim"
+                d={`M ${x} ${base} L ${x} ${topY + r} Q ${x} ${topY} ${x + r} ${topY} L ${x + barW - r} ${topY} Q ${x + barW} ${topY} ${x + barW} ${topY + r} L ${x + barW} ${base} Z`}
+                fill={isLast ? 'var(--accent)' : 'var(--rose)'}
               >
-                <title>
-                  {`${p.date}: ${formatNumberEs(val)} kg·reps (${p.topWeightKg} kg × ${p.bestReps})`}
-                </title>
-              </rect>
+                <title>{`${p.date}: ${formatNumberEs(val)} kg·reps`}</title>
+              </path>
             );
           })
         ) : (
           <>
-            {areaPath && <path d={areaPath} fill="hsla(14, 70%, 46%, 0.12)" />}
+            {areaPath && <path d={areaPath} fill="var(--rose)" opacity="0.2" />}
             {points.length > 1 && (
               <path
                 d={linePath}
                 fill="none"
-                stroke={strokeColor}
-                strokeWidth="2.5"
+                stroke="var(--accent)"
+                strokeWidth="2.4"
                 strokeLinecap="round"
                 strokeLinejoin="round"
               />
@@ -135,33 +243,14 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
             {points.map((p, i) => {
               const cx = xAt(i);
               const cy = yAt(getVal(p));
-              const fill =
-                p.jointComfort === 'red'
-                  ? 'hsl(4, 70%, 46%)'
-                  : p.jointComfort === 'yellow'
-                    ? 'hsl(38, 86%, 44%)'
-                    : p.isPr
-                      ? 'hsl(154, 48%, 32%)'
-                      : strokeColor;
+              const fill = p.isPr ? 'var(--gold)' : p.jointComfort === 'red' ? 'var(--accent)' : 'var(--accent)';
               return (
                 <g key={p.date} data-point-date={p.date}>
-                  <circle cx={cx} cy={cy} r={p.isPr ? 5.5 : 4.5} fill={fill} stroke="#fff" strokeWidth="1.5">
+                  <circle cx={cx} cy={cy} r={p.isPr ? 5.5 : 4.5} fill={fill} stroke="var(--surface)" strokeWidth="2">
                     <title>
-                      {`${p.date}: ${formatNumberEs(getVal(p))} kg (${p.topWeightKg} kg × ${p.bestReps} @ RIR ${p.rir})${p.isPr ? ' · PR' : ''}`}
+                      {`${p.date}: ${formatNumberEs(getVal(p))} kg (${p.topWeightKg} kg × ${p.bestReps} @ RIR ${p.rir})`}
                     </title>
                   </circle>
-                  {p.isPr && (
-                    <text
-                      x={cx}
-                      y={cy - 9}
-                      textAnchor="middle"
-                      fontSize="9"
-                      fontWeight="700"
-                      fill="hsl(154, 48%, 28%)"
-                    >
-                      PR
-                    </text>
-                  )}
                 </g>
               );
             })}
@@ -169,17 +258,17 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
         )}
 
         {points.map((p, i) => {
-          const skip = points.length > 7 && i % 2 === 1 && i !== points.length - 1;
+          const skip = points.length > 6 && i % 2 === 1 && i !== points.length - 1;
           if (skip) return null;
           return (
             <text
               key={`lbl-${p.date}`}
               x={xAt(i)}
-              y={height - 10}
+              y={height - 8}
               textAnchor="middle"
               fontSize="10"
-              fill="hsl(218, 10%, 46%)"
-              fontFamily="JetBrains Mono, monospace"
+              fill="var(--text-muted)"
+              fontFamily="Manrope, sans-serif"
             >
               {p.date.slice(5)}
             </text>
@@ -191,9 +280,9 @@ export const ProgressionLineSvg: React.FC<ProgressionLineSvgProps> = ({ points, 
 };
 
 export const WeeklyMuscleVolumeSvg: React.FC<{ items: WeeklyMuscleVolumeItem[] }> = ({ items }) => {
-  const width = 360;
+  const width = 320;
   const barRowH = 24;
-  const pad = { top: 10, right: 34, bottom: 10, left: 102 };
+  const pad = { top: 8, right: 28, bottom: 8, left: 96 };
   const height = pad.top + pad.bottom + items.length * barRowH;
   const innerW = width - pad.left - pad.right;
   const maxVal = Math.max(14, ...items.map((i) => Math.max(i.actualSets, i.maxSets)));
@@ -213,11 +302,7 @@ export const WeeklyMuscleVolumeSvg: React.FC<{ items: WeeklyMuscleVolumeItem[] }
           const bandX = pad.left + (item.minSets / maxVal) * innerW;
           const bandW = ((item.maxSets - item.minSets) / maxVal) * innerW;
           const fill =
-            item.actualSets >= item.minSets && item.actualSets <= item.maxSets
-              ? COLOR_MAP.success
-              : item.actualSets > item.maxSets
-                ? COLOR_MAP.warning
-                : COLOR_MAP.primary;
+            item.actualSets >= item.minSets ? 'var(--accent)' : 'var(--rose)';
 
           return (
             <g key={item.muscle}>
@@ -226,36 +311,38 @@ export const WeeklyMuscleVolumeSvg: React.FC<{ items: WeeklyMuscleVolumeItem[] }
                 y={y + 15}
                 textAnchor="end"
                 fontSize="11"
-                fill="hsl(218, 20%, 24%)"
+                fill="var(--text)"
+                fontFamily="Manrope, sans-serif"
               >
                 {item.labelEs}
               </text>
               <rect
                 x={pad.left}
-                y={y + 5}
+                y={y + 6}
                 width={innerW}
-                height={12}
-                rx="4"
-                fill="hsl(36, 20%, 93%)"
+                height={10}
+                rx="5"
+                fill="var(--sand)"
               />
               <rect
                 x={bandX}
-                y={y + 3}
+                y={y + 4}
                 width={Math.max(4, bandW)}
-                height={16}
-                rx="3"
-                fill="hsla(154, 48%, 32%, 0.16)"
+                height={14}
+                rx="4"
+                fill="var(--sage)"
+                opacity="0.28"
               />
               {barW > 0 && (
-                <rect x={pad.left} y={y + 5} width={barW} height={12} rx="4" fill={fill} />
+                <rect x={pad.left} y={y + 6} width={barW} height={10} rx="5" fill={fill} />
               )}
               <text
                 x={width - pad.right + 6}
                 y={y + 15}
-                fontSize="10"
-                fontWeight="700"
-                fill="hsl(218, 16%, 28%)"
-                fontFamily="JetBrains Mono, monospace"
+                fontSize="11"
+                fontWeight="600"
+                fill="var(--text-muted)"
+                fontFamily="Manrope, sans-serif"
               >
                 {item.actualSets}
               </text>
@@ -271,14 +358,16 @@ export const ReadinessTrendSvg: React.FC<{ points: ReadinessPoint[] }> = ({ poin
   if (points.length === 0) {
     return (
       <div className="chart-empty">
-        Guarda tu check-in diario para ver cómo influyen energía y sueño en tus sesiones.
+        <p className="card-subtitle">
+          Guarda tu check-in diario para observar cómo acompañan tu energía y descanso.
+        </p>
       </div>
     );
   }
 
-  const width = 360;
-  const height = 190;
-  const pad = { top: 18, right: 16, bottom: 30, left: 32 };
+  const width = 320;
+  const height = 165;
+  const pad = { top: 14, right: 12, bottom: 26, left: 26 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
 
@@ -291,9 +380,7 @@ export const ReadinessTrendSvg: React.FC<{ points: ReadinessPoint[] }> = ({ poin
     points.forEach((pt, idx) => {
       const val = pt[key];
       if (val === null || val === undefined) return;
-      const x = xAt(idx).toFixed(1);
-      const y = yAt(val).toFixed(1);
-      d += d ? ` L ${x} ${y}` : `M ${x} ${y}`;
+      d += d ? ` L ${xAt(idx).toFixed(1)} ${yAt(val).toFixed(1)}` : `M ${xAt(idx).toFixed(1)} ${yAt(val).toFixed(1)}`;
     });
     return d;
   };
@@ -305,59 +392,43 @@ export const ReadinessTrendSvg: React.FC<{ points: ReadinessPoint[] }> = ({ poin
         viewBox={`0 0 ${width} ${height}`}
         className="chart-svg"
         role="img"
-        aria-label="Tendencia de energía, sueño y RPE de sesión"
+        aria-label="Tendencia de energía, sueño y esfuerzo"
       >
-        {[0, 5, 10].map((tick) => (
-          <g key={tick}>
-            <line
-              x1={pad.left}
-              x2={width - pad.right}
-              y1={yAt(tick)}
-              y2={yAt(tick)}
-              stroke="hsl(35, 16%, 88%)"
-            />
-            <text
-              x={pad.left - 6}
-              y={yAt(tick) + 4}
-              textAnchor="end"
-              fontSize="10"
-              fill="hsl(218, 10%, 46%)"
-              fontFamily="JetBrains Mono, monospace"
-            >
-              {tick}
-            </text>
-          </g>
-        ))}
+        <line
+          x1={pad.left}
+          x2={width - pad.right}
+          y1={pad.top + innerH}
+          y2={pad.top + innerH}
+          stroke="var(--sand)"
+          strokeWidth="1.5"
+        />
 
-        <path d={buildPath('energy')} fill="none" stroke={COLOR_MAP.success} strokeWidth="2.2" />
-        <path d={buildPath('sleep')} fill="none" stroke={COLOR_MAP.secondary} strokeWidth="2.2" />
+        <path d={buildPath('energy')} fill="none" stroke="var(--sage)" strokeWidth="2.2" strokeLinecap="round" />
+        <path d={buildPath('sleep')} fill="none" stroke="var(--sea)" strokeWidth="2" strokeLinecap="round" />
         <path
           d={buildPath('sessionRpe')}
           fill="none"
-          stroke={COLOR_MAP.warning}
-          strokeWidth="2.2"
-          strokeDasharray="4 3"
+          stroke="var(--accent)"
+          strokeWidth="2"
+          strokeDasharray="4 4"
+          strokeLinecap="round"
         />
 
         {points.map((pt, i) => (
           <g key={pt.date}>
-            {pt.energy !== null && (
-              <circle cx={xAt(i)} cy={yAt(pt.energy)} r="3.5" fill={COLOR_MAP.success} />
-            )}
-            {pt.sleep !== null && (
-              <circle cx={xAt(i)} cy={yAt(pt.sleep)} r="3.5" fill={COLOR_MAP.secondary} />
-            )}
+            {pt.energy !== null && <circle cx={xAt(i)} cy={yAt(pt.energy)} r="3.5" fill="var(--sage)" />}
+            {pt.sleep !== null && <circle cx={xAt(i)} cy={yAt(pt.sleep)} r="3.5" fill="var(--sea)" />}
             {pt.sessionRpe !== null && (
-              <circle cx={xAt(i)} cy={yAt(pt.sessionRpe)} r="3.5" fill={COLOR_MAP.warning} />
+              <circle cx={xAt(i)} cy={yAt(pt.sessionRpe)} r="3.5" fill="var(--accent)" />
             )}
             {(points.length <= 6 || i % 2 === 0 || i === points.length - 1) && (
               <text
                 x={xAt(i)}
-                y={height - 8}
+                y={height - 6}
                 textAnchor="middle"
-                fontSize="9"
-                fill="hsl(218, 10%, 46%)"
-                fontFamily="JetBrains Mono, monospace"
+                fontSize="10"
+                fill="var(--text-muted)"
+                fontFamily="Manrope, sans-serif"
               >
                 {pt.date.slice(5)}
               </text>
@@ -377,14 +448,17 @@ export const DeclarativeChartSvg: React.FC<{ chart: ResolvedDeclarativeChart }> 
   if (!hasData) {
     return (
       <div className="chart-empty">
-        Todavía no hay datos suficientes para esta consulta en vivo. Registra tus primeras sesiones.
+        <SunWavesEmptyIllustration />
+        <p className="card-subtitle">
+          Aún no hay suficientes registros para esta gráfica.
+        </p>
       </div>
     );
   }
 
-  const width = 360;
-  const height = 210;
-  const pad = { top: 20, right: 16, bottom: 44, left: 38 };
+  const width = 320;
+  const height = 195;
+  const pad = { top: 18, right: 12, bottom: 42, left: 32 };
   const innerW = width - pad.left - pad.right;
   const innerH = height - pad.top - pad.bottom;
 
@@ -425,56 +499,53 @@ export const DeclarativeChartSvg: React.FC<{ chart: ResolvedDeclarativeChart }> 
               yAt(Math.max(minVal, chart.referenceBand.min)) -
                 yAt(Math.min(maxVal, chart.referenceBand.max))
             )}
-            fill="hsla(154, 48%, 32%, 0.12)"
+            fill="var(--sage)"
+            opacity="0.14"
           />
         )}
 
-        {[minVal, Math.round(minVal + span / 2), maxVal].map((tick, idx) => (
-          <g key={idx}>
-            <line
-              x1={pad.left}
-              x2={width - pad.right}
-              y1={yAt(tick)}
-              y2={yAt(tick)}
-              stroke="hsl(35, 16%, 88%)"
-            />
-            <text
-              x={pad.left - 6}
-              y={yAt(tick) + 4}
-              textAnchor="end"
-              fontSize="9"
-              fill="hsl(218, 10%, 46%)"
-              fontFamily="JetBrains Mono, monospace"
-            >
-              {tick}
-            </text>
-          </g>
-        ))}
+        {/* Solo línea base suave --sand */}
+        <line
+          x1={pad.left}
+          x2={width - pad.right}
+          y1={pad.top + innerH}
+          y2={pad.top + innerH}
+          stroke="var(--sand)"
+          strokeWidth="1.5"
+        />
 
         {isBar
           ? chart.labels.map((lbl, i) => {
               const sCount = chart.series.length;
-              const groupW = Math.min(68, xStep * 0.72);
-              const barW = Math.max(6, Math.min(54, groupW / Math.max(1, sCount) - 2));
+              const groupW = Math.min(54, xStep * 0.68);
+              const barW = Math.max(6, Math.min(34, groupW / Math.max(1, sCount) - 2));
               const groupStart = pad.left + i * xStep + (xStep - (barW * sCount + (sCount - 1) * 2)) / 2;
+              const isLast = i === count - 1;
               return (
                 <g key={`${lbl}-${i}`}>
                   {chart.series.map((s, si) => {
                     const val = s.values[i] ?? 0;
                     const y = yAt(val);
-                    const h = Math.max(1, pad.top + innerH - y);
+                    const h = Math.max(2, pad.top + innerH - y);
+                    const r = Math.min(6, h / 2, barW / 2);
+                    const base = pad.top + innerH;
+                    const topY = base - h;
+                    const bx = groupStart + si * (barW + 2);
+                    const fill =
+                      sCount === 1
+                        ? isLast
+                          ? 'var(--accent)'
+                          : 'var(--rose)'
+                        : COLOR_MAP[s.colorToken] ?? 'var(--rose)';
                     return (
-                      <rect
+                      <path
                         key={s.name}
-                        x={groupStart + si * (barW + 2)}
-                        y={y}
-                        width={barW}
-                        height={h}
-                        rx="3"
-                        fill={COLOR_MAP[s.colorToken] ?? COLOR_MAP.primary}
+                        className="bar-anim"
+                        d={`M ${bx} ${base} L ${bx} ${topY + r} Q ${bx} ${topY} ${bx + r} ${topY} L ${bx + barW - r} ${topY} Q ${bx + barW} ${topY} ${bx + barW} ${topY + r} L ${bx + barW} ${base} Z`}
+                        fill={fill}
                       >
                         <title>{`${lbl} · ${s.name}: ${val} ${chart.unit}`}</title>
-                      </rect>
+                      </path>
                     );
                   })}
                 </g>
@@ -484,11 +555,9 @@ export const DeclarativeChartSvg: React.FC<{ chart: ResolvedDeclarativeChart }> 
               let path = '';
               s.values.forEach((v, idx) => {
                 if (v === null || !Number.isFinite(v)) return;
-                const px = xLine(idx).toFixed(1);
-                const py = yAt(v).toFixed(1);
-                path += path ? ` L ${px} ${py}` : `M ${px} ${py}`;
+                path += path ? ` L ${xLine(idx).toFixed(1)} ${yAt(v).toFixed(1)}` : `M ${xLine(idx).toFixed(1)} ${yAt(v).toFixed(1)}`;
               });
-              const color = COLOR_MAP[s.colorToken] ?? COLOR_MAP.primary;
+              const color = COLOR_MAP[s.colorToken] ?? 'var(--accent)';
               return (
                 <g key={s.name}>
                   {path && (
@@ -515,9 +584,10 @@ export const DeclarativeChartSvg: React.FC<{ chart: ResolvedDeclarativeChart }> 
               x={x}
               y={height - 16}
               textAnchor="middle"
-              fontSize="9"
-              fill="hsl(218, 10%, 46%)"
-              transform={count > 6 ? `rotate(-25 ${x} ${height - 16})` : undefined}
+              fontSize="10"
+              fill="var(--text-muted)"
+              fontFamily="Manrope, sans-serif"
+              transform={count > 6 ? `rotate(-24 ${x} ${height - 16})` : undefined}
             >
               {lbl.slice(0, 10)}
             </text>

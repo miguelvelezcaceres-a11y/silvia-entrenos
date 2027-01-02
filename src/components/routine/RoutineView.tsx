@@ -227,7 +227,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                   id={`machine-setup-input-${activeVariant.id}`}
                   type="text"
                   className="input"
-                  style={{ minHeight: 42, fontSize: 13 }}
+                  style={{ minHeight: 44 }}
                   placeholder="Ej: Nautilus asiento 3, rodillo 2"
                   value={noteVal}
                   onChange={(e) =>
@@ -239,7 +239,7 @@ export const RoutineView: React.FC<RoutineViewProps> = ({
                 id={`machine-setup-save-${activeVariant.id}`}
                 type="button"
                 className="btn btn-secondary btn-sm"
-                style={{ height: 42 }}
+                style={{ height: 44 }}
                 onClick={() => handleSaveNote(activeVariant.id)}
               >
                 {savedNoticeId === activeVariant.id ? 'Guardado' : 'Guardar'}

@@ -326,13 +326,13 @@
 .hero-select,
 .hero-date {
   width: 100%;
-  min-height: 40px;
+  min-height: 44px;
   padding: 0 12px;
   border-radius: var(--radius-input);
   border: 1px solid rgba(255, 253, 249, 0.42);
   background: rgba(255, 253, 249, 0.2);
   color: var(--text-on-dark);
-  font-size: 13px;
+  font-size: 16px;
   font-weight: 600;
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
@@ -725,14 +725,14 @@
   border-radius: var(--radius-input);
   border: 1.5px solid var(--sand);
   background: var(--surface);
-  font-size: 15px;
+  font-size: 16px;
   color: var(--text);
   transition: border-color var(--dur-ui) var(--ease-calm), box-shadow var(--dur-ui) var(--ease-calm);
 }
 
 .select {
   padding: 10px 10px;
-  font-size: 14px;
+  font-size: 16px;
 }
 
 .input:focus,
@@ -978,20 +978,20 @@
   background: transparent;
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   padding: 0 2px;
 }
 
 .compact-input {
   width: 100%;
-  min-height: 42px;
+  min-height: 44px;
   border: 1.5px solid var(--sand);
   border-radius: var(--radius-input);
   background: var(--surface);
   text-align: center;
   font-variant-numeric: tabular-nums;
-  font-size: 14px;
+  font-size: 16px;
   font-weight: 600;
   padding: 0 2px;
 }
@@ -1024,8 +1024,8 @@
   width: 22px;
   height: 22px;
   border-radius: 50%;
-  background: var(--surface);
-  box-shadow: 0 2px 6px rgba(92, 58, 46, 0.16);
+  background: var(--text-on-dark);
+  box-shadow: 0 2px 6px rgba(92, 58, 46, 0.22);
   transition: transform var(--dur-ui) var(--ease-calm);
 }
 

@@ -210,15 +210,15 @@ export const QuestionnaireView: React.FC<QuestionnaireViewProps> = ({
                     const obj =
                       typeof current === 'object' && current !== null && !Array.isArray(current)
                         ? (current as Record<string, string>)
-                        : { branch: 'Oviedo', timeSlot: 'Tarde punta (17–21 h)' };
+                        : { branch: 'Gijón (Roces)', timeSlot: 'Tarde punta (17–21 h)' };
                     return (
-                      <div className="grid-2">
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: 10 }}>
                         <div className="field">
                           <span className="field-label">Sede</span>
                           <select
                             id={`question-input-${q.id}`}
                             className="select"
-                            value={obj.branch ?? 'Oviedo'}
+                            value={obj.branch ?? 'Gijón (Roces)'}
                             onChange={(e) =>
                               setValue(q.id, { ...obj, branch: e.target.value })
                             }

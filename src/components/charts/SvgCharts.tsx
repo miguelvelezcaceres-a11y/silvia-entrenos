@@ -414,27 +414,39 @@ export const ReadinessTrendSvg: React.FC<{ points: ReadinessPoint[] }> = ({ poin
           strokeLinecap="round"
         />
 
-        {points.map((pt, i) => (
-          <g key={pt.date}>
-            {pt.energy !== null && <circle cx={xAt(i)} cy={yAt(pt.energy)} r="3.5" fill="var(--sage)" />}
-            {pt.sleep !== null && <circle cx={xAt(i)} cy={yAt(pt.sleep)} r="3.5" fill="var(--sea)" />}
-            {pt.sessionRpe !== null && (
-              <circle cx={xAt(i)} cy={yAt(pt.sessionRpe)} r="3.5" fill="var(--accent)" />
-            )}
-            {(points.length <= 6 || i % 2 === 0 || i === points.length - 1) && (
-              <text
-                x={xAt(i)}
-                y={height - 6}
-                textAnchor="middle"
-                fontSize="10"
-                fill="var(--text-muted)"
-                fontFamily="Manrope, sans-serif"
-              >
-                {pt.date.slice(5)}
-              </text>
-            )}
-          </g>
-        ))}
+        {(() => {
+          const step = Math.max(1, Math.ceil(points.length / 4));
+          let lastShownIdx = -99;
+          return points.map((pt, i) => {
+            const isLast = i === points.length - 1;
+            const showTick =
+              points.length <= 5 ||
+              (i % step === 0 && (!isLast ? points.length - 1 - i >= Math.max(2, Math.ceil(step * 0.6)) : true)) ||
+              (isLast && i - lastShownIdx >= 2);
+            if (showTick) lastShownIdx = i;
+            return (
+              <g key={pt.date}>
+                {pt.energy !== null && <circle cx={xAt(i)} cy={yAt(pt.energy)} r="3.5" fill="var(--sage)" />}
+                {pt.sleep !== null && <circle cx={xAt(i)} cy={yAt(pt.sleep)} r="3.5" fill="var(--sea)" />}
+                {pt.sessionRpe !== null && (
+                  <circle cx={xAt(i)} cy={yAt(pt.sessionRpe)} r="3.5" fill="var(--accent)" />
+                )}
+                {showTick && (
+                  <text
+                    x={xAt(i)}
+                    y={height - 6}
+                    textAnchor="middle"
+                    fontSize="10"
+                    fill="var(--text-muted)"
+                    fontFamily="Manrope, sans-serif"
+                  >
+                    {pt.date.slice(5)}
+                  </text>
+                )}
+              </g>
+            );
+          });
+        })()}
       </svg>
     </div>
   );

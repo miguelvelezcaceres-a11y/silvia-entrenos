@@ -171,28 +171,31 @@ export const DataHubView: React.FC<DataHubViewProps> = ({
           Histórico y Copias
         </h1>
         <p className="page-subtitle">
-          Tus datos viven offline en este móvil y puedes compartirlos en 1 toque con Google Drive.
+          Tus datos se guardan offline y se sincronizan en la nube al conectar tu cuenta de Google en
+          Perfil.
         </p>
       </div>
 
-      <div id="sync-summary-stats" className="grid-2">
-        <div className="stat-tile">
-          <span className="stat-value">{state.workoutSessions.length}</span>
-          <span className="stat-label">Sesiones guardadas</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-value">{totalWorkingSets}</span>
-          <span className="stat-label">Series efectivas</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-value">{state.dailyCheckIns.length}</span>
-          <span className="stat-label">Check-ins diarios</span>
-        </div>
-        <div className="stat-tile">
-          <span className="stat-value">
-            {state.questionnaireSubmissions.length > 0 ? 'Listo' : 'Pendiente'}
-          </span>
-          <span className="stat-label">Test inicial</span>
+      <div className="card">
+        <div id="sync-summary-stats" className="grid-2">
+          <div className="stat-tile">
+            <span className="stat-value">{state.workoutSessions.length}</span>
+            <span className="stat-label">Sesiones guardadas</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value">{totalWorkingSets}</span>
+            <span className="stat-label">Series efectivas</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value">{state.dailyCheckIns.length}</span>
+            <span className="stat-label">Check-ins diarios</span>
+          </div>
+          <div className="stat-tile">
+            <span className="stat-value">
+              {state.questionnaireSubmissions.length > 0 ? 'Listo' : 'Pendiente'}
+            </span>
+            <span className="stat-label">Test inicial</span>
+          </div>
         </div>
       </div>
 

@@ -865,7 +865,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                           id={`set-type-${variant.id}-${row.setNumber}`}
                           aria-label={`Tipo de serie ${row.setNumber}`}
                           className="select"
-                          style={{ minHeight: 32, padding: '2px 10px', width: 'auto', fontSize: 12 }}
+                          style={{ minHeight: 38, padding: '4px 10px', width: 'auto' }}
                           value={row.setType}
                           onChange={(e) =>
                             updateSetRow(variant.id, row.setNumber, {
@@ -988,7 +988,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                           id={`set-note-${variant.id}-${row.setNumber}`}
                           type="text"
                           className="input"
-                          style={{ minHeight: 36, fontSize: 12, padding: '6px 12px' }}
+                          style={{ minHeight: 40, padding: '6px 12px' }}
                           placeholder="Nota breve opcional"
                           value={row.note}
                           onChange={(e) =>
@@ -1029,7 +1029,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                     <select
                       id={`exercise-pump-${variant.id}`}
                       className="select"
-                      style={{ minHeight: 38, fontSize: 13 }}
+                      style={{ minHeight: 42 }}
                       value={fb.pumpScore ?? 2}
                       onChange={(e) =>
                         handleFeedbackChange(variant.id, slot.slotOrder, {
@@ -1049,7 +1049,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                     <select
                       id={`exercise-joint-${variant.id}`}
                       className="select"
-                      style={{ minHeight: 38, fontSize: 13 }}
+                      style={{ minHeight: 42 }}
                       value={fb.jointComfort}
                       onChange={(e) =>
                         handleFeedbackChange(variant.id, slot.slotOrder, {
@@ -1067,7 +1067,7 @@ export const ActiveWorkoutView: React.FC<ActiveWorkoutViewProps> = ({
                   id={`exercise-note-${variant.id}`}
                   type="text"
                   className="input"
-                  style={{ minHeight: 38, fontSize: 13 }}
+                  style={{ minHeight: 42 }}
                   placeholder="Sensación en este ejercicio (opcional)"
                   value={fb.note ?? ''}
                   onChange={(e) =>

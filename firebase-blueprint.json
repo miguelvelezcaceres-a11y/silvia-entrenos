@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "UserState": {
+      "title": "User State & Preferences",
+      "description": "Per-user preferences, theme, active slot swaps, machine settings, and derived athlete profile for Silvia's PWA.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of last update.",
+          "maxLength": 40
+        },
+        "darkMode": {
+          "type": "boolean",
+          "description": "Whether cacao dark mode is enabled."
+        },
+        "remindersEnabled": {
+          "type": "boolean",
+          "description": "Whether gentle reminders are enabled."
+        },
+        "activeSlotSwaps": {
+          "type": "object",
+          "description": "Map of routine slotOrder -> selected exercise variantId."
+        },
+        "machineSettingsJson": {
+          "type": "string",
+          "description": "JSON-serialized Record<string, MachineSettingRecord>.",
+          "maxLength": 40000
+        },
+        "athleteProfileJson": {
+          "type": "string",
+          "description": "JSON-serialized AthleteProfile or empty string.",
+          "maxLength": 40000
+        },
+        "lastExportAt": {
+          "type": "string",
+          "description": "Optional ISO timestamp of last manual export.",
+          "maxLength": 40
+        }
+      },
+      "required": ["uid", "updatedAt", "darkMode", "remindersEnabled"]
+    },
+    "WorkoutSessionDoc": {
+      "title": "Workout Session Document",
+      "description": "Single workout session log owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "sessionId": {
+          "type": "string",
+          "description": "Client session ID (immutable).",
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD session date.",
+          "maxLength": 20
+        },
+        "dayCode": {
+          "type": "string",
+          "description": "Routine day code (LEGS_A, PUSH, PULL, LEGS_B).",
+          "maxLength": 16
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of last update.",
+          "maxLength": 40
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "JSON-serialized WorkoutSessionLog.",
+          "maxLength": 100000
+        }
+      },
+      "required": ["ownerId", "sessionId", "date", "dayCode", "updatedAt", "payloadJson"]
+    },
+    "DailyCheckInDoc": {
+      "title": "Daily Check-In Document",
+      "description": "Daily energy/sleep/soreness/motivation check-in owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "checkInId": {
+          "type": "string",
+          "description": "Client check-in ID (immutable).",
+          "maxLength": 80
+        },
+        "date": {
+          "type": "string",
+          "description": "YYYY-MM-DD date.",
+          "maxLength": 20
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of last update.",
+          "maxLength": 40
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "JSON-serialized DailyCheckInLog.",
+          "maxLength": 20000
+        }
+      },
+      "required": ["ownerId", "checkInId", "date", "updatedAt", "payloadJson"]
+    },
+    "QuestionnaireSubmissionDoc": {
+      "title": "Questionnaire Submission Document",
+      "description": "Initial onboarding questionnaire submission owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "submissionId": {
+          "type": "string",
+          "description": "Client submission ID (immutable).",
+          "maxLength": 80
+        },
+        "submittedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp when submitted (immutable).",
+          "maxLength": 40
+        },
+        "updatedAt": {
+          "type": "string",
+          "description": "ISO 8601 timestamp of last update.",
+          "maxLength": 40
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "JSON-serialized QuestionnaireSubmission.",
+          "maxLength": 50000
+        }
+      },
+      "required": ["ownerId", "submissionId", "submittedAt", "updatedAt", "payloadJson"]
+    },
+    "CustomAiInsightDoc": {
+      "title": "Custom AI Insight Bundle Document",
+      "description": "Imported AI coaching insight bundle owned by a user.",
+      "type": "object",
+      "properties": {
+        "ownerId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the owner (immutable).",
+          "maxLength": 128
+        },
+        "insightId": {
+          "type": "string",
+          "description": "Client insight bundle ID (immutable).",
+          "maxLength": 80
+        },
+        "generatedAt": {
+          "type": "string",
+          "description": "ISO 8601 generation timestamp.",
+          "maxLength": 40
+        },
+        "payloadJson": {
+          "type": "string",
+          "description": "JSON-serialized AIInsightsBundle.",
+          "maxLength": 100000
+        }
+      },
+      "required": ["ownerId", "insightId", "generatedAt", "payloadJson"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserState",
+      "description": "Private per-user preferences, swaps, machine notes, and derived profile."
+    },
+    "/workoutSessions/{docId}": {
+      "schema": "WorkoutSessionDoc",
+      "description": "Private per-user workout session logs."
+    },
+    "/dailyCheckIns/{docId}": {
+      "schema": "DailyCheckInDoc",
+      "description": "Private per-user daily readiness check-ins."
+    },
+    "/questionnaireSubmissions/{docId}": {
+      "schema": "QuestionnaireSubmissionDoc",
+      "description": "Private per-user onboarding questionnaire submissions."
+    },
+    "/customAiInsights/{docId}": {
+      "schema": "CustomAiInsightDoc",
+      "description": "Private per-user imported AI insight bundles."
+    }
+  }
+}

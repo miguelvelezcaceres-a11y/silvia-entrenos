@@ -1,0 +1,197 @@
+rules_version = '2';
+
+// Assumed Data Model:
+// - Collection /users/{userId}:
+//   uid (string, required, immutable, == userId == request.auth.uid, size <= 128)
+//   updatedAt (string, required, size <= 40)
+//   darkMode (bool, required)
+//   remindersEnabled (bool, required)
+//   activeSlotSwaps (map, optional, size <= 60)
+//   machineSettingsJson (string, optional, size <= 40000)
+//   athleteProfileJson (string, optional, size <= 40000)
+//   lastExportAt (string, optional, size <= 40)
+// - Collection /workoutSessions/{docId}:
+//   ownerId (string, required, immutable, == request.auth.uid, size <= 128)
+//   sessionId (string, required, immutable, size <= 80)
+//   date (string, required, size <= 20)
+//   dayCode (string, required, in ['LEGS_A', 'PUSH', 'PULL', 'LEGS_B'])
+//   updatedAt (string, required, size <= 40)
+//   payloadJson (string, required, size <= 100000)
+// - Collection /dailyCheckIns/{docId}:
+//   ownerId (string, required, immutable, == request.auth.uid, size <= 128)
+//   checkInId (string, required, immutable, size <= 80)
+//   date (string, required, size <= 20)
+//   updatedAt (string, required, size <= 40)
+//   payloadJson (string, required, size <= 20000)
+// - Collection /questionnaireSubmissions/{docId}:
+//   ownerId (string, required, immutable, == request.auth.uid, size <= 128)
+//   submissionId (string, required, immutable, size <= 80)
+//   submittedAt (string, required, immutable, size <= 40)
+//   updatedAt (string, required, size <= 40)
+//   payloadJson (string, required, size <= 50000)
+// - Collection /customAiInsights/{docId}:
+//   ownerId (string, required, immutable, == request.auth.uid, size <= 128)
+//   insightId (string, required, immutable, size <= 80)
+//   generatedAt (string, required, size <= 40)
+//   payloadJson (string, required, size <= 100000)
+//
+// Access Matrix:
+// - /users/{userId}: get/create/update/delete by owner (request.auth.uid == userId); list denied.
+// - /workoutSessions/{docId}: get/list/create/update/delete strictly by owner (resource.data.ownerId == request.auth.uid).
+// - /dailyCheckIns/{docId}: get/list/create/update/delete strictly by owner (resource.data.ownerId == request.auth.uid).
+// - /questionnaireSubmissions/{docId}: get/list/create/update/delete strictly by owner (resource.data.ownerId == request.auth.uid).
+// - /customAiInsights/{docId}: get/list/create/update/delete strictly by owner (resource.data.ownerId == request.auth.uid).
+// - All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function areImmutableFieldsUnchanged(fields) {
+      return !request.resource.data.diff(resource.data).affectedKeys().hasAny(fields);
+    }
+
+    function isNonEmptyString(val, maxLen) {
+      return val is string && val.size() > 0 && val.size() <= maxLen;
+    }
+
+    function isOptionalString(data, key, maxLen) {
+      return !(key in data) || (data[key] is string && data[key].size() <= maxLen);
+    }
+
+    function isValidDateString(val) {
+      return val is string && val.size() == 10 && val.matches('^[0-9]{4}-[0-9]{2}-[0-9]{2}$');
+    }
+
+    function isValidUserState(data) {
+      return data.keys().hasAll(['uid', 'updatedAt', 'darkMode', 'remindersEnabled'])
+        && data.keys().hasOnly([
+          'uid',
+          'updatedAt',
+          'darkMode',
+          'remindersEnabled',
+          'activeSlotSwaps',
+          'machineSettingsJson',
+          'athleteProfileJson',
+          'lastExportAt'
+        ])
+        && isNonEmptyString(data.uid, 128)
+        && isNonEmptyString(data.updatedAt, 40)
+        && data.darkMode is bool
+        && data.remindersEnabled is bool
+        && (!('activeSlotSwaps' in data) || (data.activeSlotSwaps is map && data.activeSlotSwaps.size() <= 60))
+        && isOptionalString(data, 'machineSettingsJson', 40000)
+        && isOptionalString(data, 'athleteProfileJson', 40000)
+        && isOptionalString(data, 'lastExportAt', 40);
+    }
+
+    function isValidWorkoutSession(data) {
+      return data.keys().hasAll(['ownerId', 'sessionId', 'date', 'dayCode', 'updatedAt', 'payloadJson'])
+        && data.keys().hasOnly(['ownerId', 'sessionId', 'date', 'dayCode', 'updatedAt', 'payloadJson'])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.sessionId, 80)
+        && isValidDateString(data.date)
+        && data.dayCode in ['LEGS_A', 'PUSH', 'PULL', 'LEGS_B']
+        && isNonEmptyString(data.updatedAt, 40)
+        && isNonEmptyString(data.payloadJson, 100000);
+    }
+
+    function isValidDailyCheckIn(data) {
+      return data.keys().hasAll(['ownerId', 'checkInId', 'date', 'updatedAt', 'payloadJson'])
+        && data.keys().hasOnly(['ownerId', 'checkInId', 'date', 'updatedAt', 'payloadJson'])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.checkInId, 80)
+        && isValidDateString(data.date)
+        && isNonEmptyString(data.updatedAt, 40)
+        && isNonEmptyString(data.payloadJson, 20000);
+    }
+
+    function isValidQuestionnaireSubmission(data) {
+      return data.keys().hasAll(['ownerId', 'submissionId', 'submittedAt', 'updatedAt', 'payloadJson'])
+        && data.keys().hasOnly(['ownerId', 'submissionId', 'submittedAt', 'updatedAt', 'payloadJson'])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.submissionId, 80)
+        && isNonEmptyString(data.submittedAt, 40)
+        && isNonEmptyString(data.updatedAt, 40)
+        && isNonEmptyString(data.payloadJson, 50000);
+    }
+
+    function isValidCustomAiInsight(data) {
+      return data.keys().hasAll(['ownerId', 'insightId', 'generatedAt', 'payloadJson'])
+        && data.keys().hasOnly(['ownerId', 'insightId', 'generatedAt', 'payloadJson'])
+        && isNonEmptyString(data.ownerId, 128)
+        && isNonEmptyString(data.insightId, 80)
+        && isNonEmptyString(data.generatedAt, 40)
+        && isNonEmptyString(data.payloadJson, 100000);
+    }
+
+    match /users/{userId} {
+      allow get, delete: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId)
+        && request.resource.data.uid == userId
+        && isValidUserState(request.resource.data);
+      allow update: if isOwner(userId)
+        && isValidUserState(request.resource.data)
+        && areImmutableFieldsUnchanged(['uid']);
+    }
+
+    match /workoutSessions/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidWorkoutSession(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidWorkoutSession(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'sessionId']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /dailyCheckIns/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidDailyCheckIn(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidDailyCheckIn(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'checkInId']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /questionnaireSubmissions/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidQuestionnaireSubmission(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidQuestionnaireSubmission(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'submissionId', 'submittedAt']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /customAiInsights/{docId} {
+      allow get, list: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+      allow create: if isAuthenticated()
+        && request.resource.data.ownerId == request.auth.uid
+        && isValidCustomAiInsight(request.resource.data);
+      allow update: if isAuthenticated()
+        && resource.data.ownerId == request.auth.uid
+        && isValidCustomAiInsight(request.resource.data)
+        && areImmutableFieldsUnchanged(['ownerId', 'insightId']);
+      allow delete: if isAuthenticated() && resource.data.ownerId == request.auth.uid;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

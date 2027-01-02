@@ -7,6 +7,7 @@ interface AppShellProps {
   activeRoute: AppRoute;
   onNavigate: (route: AppRoute) => void;
   isOnline: boolean;
+  isCloudConnected?: boolean;
   unsyncedSessionsCount: number;
   hasStickyAction?: boolean;
   children: React.ReactNode;
@@ -16,6 +17,7 @@ export const AppShell: React.FC<AppShellProps> = ({
   activeRoute,
   onNavigate,
   isOnline,
+  isCloudConnected = false,
   unsyncedSessionsCount,
   hasStickyAction = false,
   children,
@@ -35,8 +37,9 @@ export const AppShell: React.FC<AppShellProps> = ({
           </div>
           <SyncStatusPill
             isOnline={isOnline}
+            isCloudConnected={isCloudConnected}
             unsyncedSessionsCount={unsyncedSessionsCount}
-            onClick={() => onNavigate('datos')}
+            onClick={() => onNavigate(isCloudConnected ? 'perfil' : 'datos')}
           />
         </div>
       </header>

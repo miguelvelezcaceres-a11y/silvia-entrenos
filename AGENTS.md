@@ -22,15 +22,20 @@ Contexto permanente para **todas las conversaciones futuras** de este proyecto.
   - `Doc 02` Rutina Activa 4 Días: `13k_k37cR-7I05yKUaC2prcZYlLkgu_c5fOQoPe06B20`
   - `Doc 04` Guía Agente Admin App: `1eNXiVAbyjCh1gZuBPrWMDu8UjEl5GLiyAmuS5RosxzQ`
   - `Doc 05` Playbook Agente Entrenador: `1MUSN42t7L64VnAB-oowFMCkGlmVn7bOWgZ8CaUrWvyY`
+- **Base de Datos en la Nube (Firebase Auth + Firestore):**
+  - Proyecto GCP/Firebase: `silvia-entrenos-4827` (región `europe-west1`, capa gratuita diaria)
+  - Base de datos Firestore Enterprise: `silvia-entrenos-db` (`firestore.rules` auditadas y desplegadas)
+  - Sincronización en tiempo real entre todos los dispositivos al conectar con Google en **Perfil → Sincronización en la nube**.
 - **Registro estructurado:** `.agents/project-registry.json`
 
 ## 3. Dos Roles Separados para Futuras Conversaciones
-1. **Agente Administrador de la App** → carga la skill `silvia-app-admin` (`.agents/skills/silvia-app-admin/SKILL.md`). Dueño de `src/`, estilos Vanilla CSS, Service Worker, tests, GitHub Actions y Docs `00`/`04`.
+1. **Agente Administrador de la App** → carga la skill `silvia-app-admin` (`.agents/skills/silvia-app-admin/SKILL.md`). Dueño de `src/`, estilos Vanilla CSS, Service Worker, `firestore.rules`, tests, GitHub Actions y Docs `00`/`04`.
 2. **Agente Entrenador Personal** → carga la skill `silvia-personal-trainer` (`.agents/skills/silvia-personal-trainer/SKILL.md`). Dueño de `public/data/routine.json`, `public/data/ai-insights.json`, `public/data/manifest.json`, `public/data/history-seed.json`, la Hoja Maestra y Docs `01`/`02`/`05`. **No** edita React/CSS ni workflows.
 
 ## 4. Comandos de Verificación y Sincronización
 ```bash
 node scripts/sync_hub.mjs --status
+node scripts/sync_firestore_to_drive.mjs --status
 node scripts/sync_hub.mjs --validate-json public/data/routine.json
 npm test
 npm run build

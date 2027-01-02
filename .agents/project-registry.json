@@ -18,5 +18,10 @@
       "adminGuideDocId": "1eNXiVAbyjCh1gZuBPrWMDu8UjEl5GLiyAmuS5RosxzQ",
       "trainerPlaybookDocId": "1MUSN42t7L64VnAB-oowFMCkGlmVn7bOWgZ8CaUrWvyY"
     }
+  },
+  "googleCloud": {
+    "projectId": "silvia-entrenos-4827",
+    "firestoreDatabaseId": "silvia-entrenos-db",
+    "region": "europe-west1"
   }
 }

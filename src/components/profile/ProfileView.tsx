@@ -14,6 +14,13 @@ interface ProfileViewProps {
   sessionsCount: number;
   hasTestCompleted: boolean;
   gymBranch: string;
+  cloudConfigured: boolean;
+  cloudUserEmail: string | null;
+  cloudSyncBusy: boolean;
+  cloudError: string | null;
+  cloudNeedsExternalBrowser?: boolean;
+  onSignInCloud: () => void;
+  onSignOutCloud: () => void;
   onToggleDarkMode: () => void;
   onToggleReminders: () => void;
   onOpenTest: () => void;
@@ -26,11 +33,24 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
   sessionsCount,
   hasTestCompleted,
   gymBranch,
+  cloudConfigured,
+  cloudUserEmail,
+  cloudSyncBusy,
+  cloudError,
+  cloudNeedsExternalBrowser = false,
+  onSignInCloud,
+  onSignOutCloud,
   onToggleDarkMode,
   onToggleReminders,
   onOpenTest,
   onOpenData,
 }) => {
+  const isEmbedded = typeof window !== 'undefined' && window.self !== window.top;
+  const standaloneHref =
+    typeof window !== 'undefined'
+      ? window.location.href.replace('://127.0.0.1', '://localhost')
+      : '#';
+
   return (
     <section className="view-stack" aria-labelledby="profile-heading">
       <div
@@ -48,8 +68,63 @@ export const ProfileView: React.FC<ProfileViewProps> = ({
             {gymBranch || 'Conquer FitClub · Gijón'}
           </p>
         </div>
-        <span className="badge">{sessionsCount} sesiones registradas</span>
+        <div className="row-gap" style={{ justifyContent: 'center' }}>
+          <span className="badge">{sessionsCount} sesiones registradas</span>
+          {cloudUserEmail && <span className="badge badge-sage">En la nube</span>}
+        </div>
       </div>
+
+      {cloudConfigured && (
+        <div className="card" id="cloud-sync-card">
+          <div className="row-between">
+            <div>
+              <h2 className="card-title">Sincronización en la nube</h2>
+              <p className="card-subtitle">
+                {cloudUserEmail
+                  ? `Conectada como ${cloudUserEmail}. Tus entrenos, test y preferencias se sincronizan automáticamente entre todos tus dispositivos.`
+                  : 'Conecta tu cuenta de Google una vez para ver exactamente la misma app y tus datos en cualquier móvil u ordenador.'}
+              </p>
+            </div>
+          </div>
+          {cloudError && (
+            <div className="banner danger" role="alert">
+              <span>{cloudError}</span>
+              {(cloudNeedsExternalBrowser || isEmbedded) && (
+                <a
+                  href={standaloneHref}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="btn btn-secondary btn-sm"
+                  style={{ textDecoration: 'none', alignSelf: 'flex-start' }}
+                >
+                  Abrir en el navegador para conectar
+                </a>
+              )}
+            </div>
+          )}
+          {cloudUserEmail ? (
+            <button
+              id="cloud-signout-btn"
+              type="button"
+              className="btn-ghost"
+              style={{ alignSelf: 'flex-start', paddingLeft: 0 }}
+              onClick={onSignOutCloud}
+            >
+              Cerrar sesión en la nube
+            </button>
+          ) : (
+            <button
+              id="cloud-signin-btn"
+              type="button"
+              className="btn btn-primary btn-full"
+              disabled={cloudSyncBusy}
+              onClick={onSignInCloud}
+            >
+              {cloudSyncBusy ? 'Conectando...' : 'Conectar con Google'}
+            </button>
+          )}
+        </div>
+      )}
 
       <div className="micro-label" style={{ paddingLeft: 4 }}>
         Preferencias

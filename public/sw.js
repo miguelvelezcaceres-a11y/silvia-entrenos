@@ -1,6 +1,6 @@
 /* Service Worker para Silvia · Entrenamiento (Offline-First PWA) */
-const SHELL_CACHE = 'silvia-entrenos-shell-v2';
-const DATA_CACHE = 'silvia-entrenos-data-v2';
+const SHELL_CACHE = 'silvia-entrenos-shell-v3';
+const DATA_CACHE = 'silvia-entrenos-data-v3';
 
 const PRECACHE_URLS = [
   './',

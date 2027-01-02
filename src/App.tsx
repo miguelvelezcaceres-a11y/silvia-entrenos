@@ -1,4 +1,5 @@
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useCallback, useEffect, useRef, useState } from 'react';
+import type { User } from 'firebase/auth';
 import { ChartsView } from './components/charts/ChartsView';
 import { DataHubView } from './components/data/DataHubView';
 import { AppShell } from './components/layout/AppShell';
@@ -22,6 +23,22 @@ import {
 } from './db/indexedDb';
 import { mergeHistoricalBackup } from './db/mergeEngine';
 import { deriveAthleteProfile } from './domain/personalization';
+import {
+  isFirebaseConfigured,
+  signInWithGoogleCloud,
+  signOutFromGoogleCloud,
+  subscribeToAuthState,
+} from './services/firebaseClient';
+import {
+  deleteWorkoutSessionFromCloud,
+  pushCustomInsightToCloud,
+  pushDailyCheckInToCloud,
+  pushFullLocalStateToCloud,
+  pushQuestionnaireSubmissionToCloud,
+  pushUserPreferencesToCloud,
+  pushWorkoutSessionToCloud,
+  subscribeToCloudState,
+} from './services/firestoreSync';
 import { fetchStaticCatalogs } from './services/staticCatalogSync';
 import type {
   AIInsightsBundle,
@@ -80,6 +97,17 @@ export const App: React.FC = () => {
   const [remindersEnabled, setRemindersEnabled] = useState<boolean>(() =>
     readStoredBool(REMINDERS_STORAGE_KEY, true)
   );
+  const [cloudUser, setCloudUser] = useState<User | null>(null);
+  const [cloudSyncBusy, setCloudSyncBusy] = useState(false);
+  const [cloudError, setCloudError] = useState<string | null>(null);
+  const [cloudNeedsExternalBrowser, setCloudNeedsExternalBrowser] = useState(false);
+  const pushedInitialUidRef = useRef<string | null>(null);
+  const stateRef = useRef<AppDatabaseState | null>(null);
+  stateRef.current = state;
+  const darkModeRef = useRef(darkMode);
+  darkModeRef.current = darkMode;
+  const remindersRef = useRef(remindersEnabled);
+  remindersRef.current = remindersEnabled;
 
   useEffect(() => {
     document.documentElement.setAttribute('data-theme', darkMode ? 'dark' : 'light');
@@ -101,6 +129,16 @@ export const App: React.FC = () => {
       // Ignore
     }
   }, [remindersEnabled]);
+
+  useEffect(() => {
+    if (!isFirebaseConfigured) return;
+    return subscribeToAuthState((user) => {
+      setCloudUser(user);
+      if (!user) {
+        pushedInitialUidRef.current = null;
+      }
+    });
+  }, []);
 
   const navigate = useCallback((next: AppRoute) => {
     window.location.hash = `#/${next}`;
@@ -267,6 +305,120 @@ export const App: React.FC = () => {
     [persistSnapshot]
   );
 
+  // Sincronización bidireccional en tiempo real con Firestore cuando hay sesión iniciada
+  useEffect(() => {
+    if (!cloudUser || !stateRef.current || !isFirebaseConfigured) return;
+    const uid = cloudUser.uid;
+    setCloudError(null);
+
+    if (pushedInitialUidRef.current !== uid) {
+      pushedInitialUidRef.current = uid;
+      void pushFullLocalStateToCloud(uid, stateRef.current, {
+        darkMode: darkModeRef.current,
+        remindersEnabled: remindersRef.current,
+      });
+    }
+
+    const unsubscribe = subscribeToCloudState(uid, {
+      onRemoteBackupSlice: (slice) => {
+        const curr = stateRef.current;
+        if (!curr) return;
+        const merged = mergeHistoricalBackup(
+          {
+            athleteProfile: curr.athleteProfile,
+            workoutSessions: curr.workoutSessions,
+            dailyCheckIns: curr.dailyCheckIns,
+            questionnaireSubmissions: curr.questionnaireSubmissions,
+            machineSettings: curr.machineSettings,
+            customAiInsights: curr.customAiInsights,
+          },
+          slice
+        );
+        if (
+          merged.stats.sessionsAdded > 0 ||
+          merged.stats.sessionsUpdated > 0 ||
+          merged.stats.checkInsAdded > 0 ||
+          merged.stats.submissionsAdded > 0
+        ) {
+          void bulkPutBackupRecords(merged);
+          updateAndMirror((prev) => ({
+            ...prev,
+            athleteProfile: merged.athleteProfile,
+            workoutSessions: merged.workoutSessions,
+            dailyCheckIns: merged.dailyCheckIns,
+            questionnaireSubmissions: merged.questionnaireSubmissions,
+            machineSettings: merged.machineSettings,
+            customAiInsights: merged.customAiInsights,
+          }));
+        }
+      },
+      onRemotePreferences: (prefs) => {
+        setDarkMode(prefs.darkMode);
+        setRemindersEnabled(prefs.remindersEnabled);
+        updateAndMirror((prev) => {
+          const mergedSwaps = { ...prev.activeSlotSwaps, ...prefs.activeSlotSwaps };
+          const mergedMachines = { ...prev.machineSettings, ...prefs.machineSettings };
+          const nextProfile = prefs.athleteProfile ?? prev.athleteProfile;
+          void putMeta('activeSlotSwaps', mergedSwaps);
+          if (nextProfile) void putMeta('athleteProfile', nextProfile);
+          return {
+            ...prev,
+            activeSlotSwaps: mergedSwaps,
+            machineSettings: mergedMachines,
+            athleteProfile: nextProfile,
+            lastExportAt: prefs.lastExportAt ?? prev.lastExportAt,
+          };
+        });
+      },
+      onSyncError: (msg) => setCloudError(msg),
+    });
+
+    return unsubscribe;
+  }, [cloudUser, Boolean(state), updateAndMirror]);
+
+  const syncPrefsIfSignedIn = useCallback(
+    (overrides?: {
+      darkMode?: boolean;
+      remindersEnabled?: boolean;
+      activeSlotSwaps?: Record<string, string>;
+      machineSettings?: AppDatabaseState['machineSettings'];
+      athleteProfile?: AppDatabaseState['athleteProfile'];
+      lastExportAt?: string;
+    }) => {
+      if (!cloudUser || !stateRef.current) return;
+      const curr = stateRef.current;
+      void pushUserPreferencesToCloud(cloudUser.uid, {
+        darkMode: overrides?.darkMode ?? darkModeRef.current,
+        remindersEnabled: overrides?.remindersEnabled ?? remindersRef.current,
+        activeSlotSwaps: overrides?.activeSlotSwaps ?? curr.activeSlotSwaps,
+        machineSettings: overrides?.machineSettings ?? curr.machineSettings,
+        athleteProfile:
+          overrides && 'athleteProfile' in overrides
+            ? (overrides.athleteProfile ?? null)
+            : curr.athleteProfile,
+        lastExportAt: overrides?.lastExportAt ?? curr.lastExportAt,
+      });
+    },
+    [cloudUser]
+  );
+
+  const handleSignInCloud = async () => {
+    setCloudSyncBusy(true);
+    setCloudError(null);
+    setCloudNeedsExternalBrowser(false);
+    const res = await signInWithGoogleCloud();
+    setCloudSyncBusy(false);
+    if (!res.ok) {
+      setCloudError(res.messageEs ?? 'No se pudo conectar con Google.');
+      setCloudNeedsExternalBrowser(Boolean(res.needsExternalBrowser));
+    }
+  };
+
+  const handleSignOutCloud = async () => {
+    setCloudError(null);
+    await signOutFromGoogleCloud();
+  };
+
   const handleSubmitQuestionnaire = async (answers: QuestionnaireAnswer[]) => {
     if (!state) return;
     const nowIso = new Date().toISOString();
@@ -287,6 +439,11 @@ export const App: React.FC = () => {
       athleteProfile: nextProfile,
       questionnaireSubmissions: [submission, ...curr.questionnaireSubmissions],
     }));
+
+    if (cloudUser) {
+      void pushQuestionnaireSubmissionToCloud(cloudUser.uid, submission);
+      syncPrefsIfSignedIn({ athleteProfile: nextProfile });
+    }
   };
 
   const handleSelectSlotVariant = async (slotOrder: string, variantId: string) => {
@@ -294,6 +451,7 @@ export const App: React.FC = () => {
     const nextSwaps = { ...state.activeSlotSwaps, [slotOrder]: variantId };
     updateAndMirror((curr) => ({ ...curr, activeSlotSwaps: nextSwaps }));
     await putMeta('activeSlotSwaps', nextSwaps);
+    syncPrefsIfSignedIn({ activeSlotSwaps: nextSwaps });
   };
 
   const handleSaveMachineSetting = async (exerciseId: string, note: string) => {
@@ -303,10 +461,12 @@ export const App: React.FC = () => {
       updatedAt: new Date().toISOString(),
     };
     await putMachineSetting(rec);
+    const nextMachines = { ...(stateRef.current?.machineSettings ?? {}), [exerciseId]: rec };
     updateAndMirror((curr) => ({
       ...curr,
-      machineSettings: { ...curr.machineSettings, [exerciseId]: rec },
+      machineSettings: nextMachines,
     }));
+    syncPrefsIfSignedIn({ machineSettings: nextMachines });
   };
 
   const handleSaveDailyCheckIn = async (checkIn: DailyCheckInLog) => {
@@ -318,6 +478,9 @@ export const App: React.FC = () => {
         dailyCheckIns: [checkIn, ...others].sort((a, b) => b.date.localeCompare(a.date)),
       };
     });
+    if (cloudUser) {
+      void pushDailyCheckInToCloud(cloudUser.uid, checkIn);
+    }
   };
 
   const handleSaveSession = async (session: WorkoutSessionLog) => {
@@ -329,12 +492,15 @@ export const App: React.FC = () => {
         workoutSessions: [session, ...others].sort((a, b) => b.date.localeCompare(a.date)),
       };
     });
+    if (cloudUser) {
+      void pushWorkoutSessionToCloud(cloudUser.uid, session);
+    }
   };
 
   const handleDeleteSessionRequest = (sessionId: string, label: string) => {
     setPendingConfirm({
       title: '¿Borrar esta sesión?',
-      message: `Se eliminará permanentemente la sesión del ${label} de este dispositivo.`,
+      message: `Se eliminará permanentemente la sesión del ${label} de este dispositivo${cloudUser ? ' y de la nube' : ''}.`,
       confirmLabel: 'Sí, borrar',
       tone: 'danger',
       onConfirm: async () => {
@@ -343,6 +509,9 @@ export const App: React.FC = () => {
           ...curr,
           workoutSessions: curr.workoutSessions.filter((s) => s.id !== sessionId),
         }));
+        if (cloudUser) {
+          void deleteWorkoutSessionFromCloud(cloudUser.uid, sessionId);
+        }
       },
     });
   };
@@ -363,15 +532,22 @@ export const App: React.FC = () => {
       backup
     );
     await bulkPutBackupRecords(merged);
-    updateAndMirror((curr) => ({
-      ...curr,
+    const nextState: AppDatabaseState = {
+      ...state,
       athleteProfile: merged.athleteProfile,
       workoutSessions: merged.workoutSessions,
       dailyCheckIns: merged.dailyCheckIns,
       questionnaireSubmissions: merged.questionnaireSubmissions,
       machineSettings: merged.machineSettings,
       customAiInsights: merged.customAiInsights,
-    }));
+    };
+    updateAndMirror(() => nextState);
+    if (cloudUser) {
+      void pushFullLocalStateToCloud(cloudUser.uid, nextState, {
+        darkMode: darkModeRef.current,
+        remindersEnabled: remindersRef.current,
+      });
+    }
     return merged.stats;
   };
 
@@ -384,12 +560,28 @@ export const App: React.FC = () => {
         ...curr.customAiInsights.filter((b) => b.id !== bundle.id),
       ],
     }));
+    if (cloudUser) {
+      void pushCustomInsightToCloud(cloudUser.uid, bundle);
+    }
   };
 
   const handleExportCompleted = async () => {
     const ts = new Date().toISOString();
     await putMeta('lastExportAt', ts);
     updateAndMirror((curr) => ({ ...curr, lastExportAt: ts }));
+    syncPrefsIfSignedIn({ lastExportAt: ts });
+  };
+
+  const handleToggleDarkMode = () => {
+    const next = !darkModeRef.current;
+    setDarkMode(next);
+    syncPrefsIfSignedIn({ darkMode: next });
+  };
+
+  const handleToggleReminders = () => {
+    const next = !remindersRef.current;
+    setRemindersEnabled(next);
+    syncPrefsIfSignedIn({ remindersEnabled: next });
   };
 
   const handleRequestCloudSync = (callback: () => Promise<void>) => {
@@ -444,6 +636,7 @@ export const App: React.FC = () => {
       activeRoute={route}
       onNavigate={navigate}
       isOnline={isOnline}
+      isCloudConnected={Boolean(cloudUser)}
       unsyncedSessionsCount={unsyncedSessionsCount}
       hasStickyAction={route === 'hoy' && isSessionActive}
     >
@@ -499,8 +692,15 @@ export const App: React.FC = () => {
           sessionsCount={state.workoutSessions.length}
           hasTestCompleted={state.questionnaireSubmissions.length > 0}
           gymBranch={gymBranch}
-          onToggleDarkMode={() => setDarkMode((curr) => !curr)}
-          onToggleReminders={() => setRemindersEnabled((curr) => !curr)}
+          cloudConfigured={isFirebaseConfigured}
+          cloudUserEmail={cloudUser?.email ?? null}
+          cloudSyncBusy={cloudSyncBusy}
+          cloudError={cloudError}
+          cloudNeedsExternalBrowser={cloudNeedsExternalBrowser}
+          onSignInCloud={handleSignInCloud}
+          onSignOutCloud={handleSignOutCloud}
+          onToggleDarkMode={handleToggleDarkMode}
+          onToggleReminders={handleToggleReminders}
           onOpenTest={() => navigate('cuestionario')}
           onOpenData={() => navigate('datos')}
         />

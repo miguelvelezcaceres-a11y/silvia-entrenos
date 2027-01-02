@@ -2,21 +2,25 @@ import React from 'react';
 
 interface SyncStatusPillProps {
   isOnline: boolean;
+  isCloudConnected?: boolean;
   unsyncedSessionsCount: number;
   onClick: () => void;
 }
 
 export const SyncStatusPill: React.FC<SyncStatusPillProps> = ({
   isOnline,
+  isCloudConnected = false,
   unsyncedSessionsCount,
   onClick,
 }) => {
-  const backupDue = isOnline && unsyncedSessionsCount >= 2;
+  const backupDue = !isCloudConnected && isOnline && unsyncedSessionsCount >= 2;
   const label = !isOnline
     ? 'Offline'
-    : backupDue
-      ? `Copia (${unsyncedSessionsCount})`
-      : 'Guardado';
+    : isCloudConnected
+      ? 'En la nube'
+      : backupDue
+        ? `Copia (${unsyncedSessionsCount})`
+        : 'Guardado';
 
   return (
     <button
